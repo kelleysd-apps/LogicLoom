@@ -71,16 +71,61 @@
       "model": "haiku",
       "status": "active",
       "file": ".claude/agents/memory-context-agent.md"
+    },
+    "deep-reasoner": {
+      "department": "orchestration",
+      "description": "Deep-reasoning specialist for architecture decisions and hard debugging. Use for design tradeoffs, root-causing subtle bugs, and any problem where careful multi-step reasoning matters more than speed. Delegated to by the frontier orchestrator; it does the deep thinking, not bulk mechanical edits.",
+      "created": "",
+      "tools": "Read, Grep, Glob, Edit",
+      "model": "opus",
+      "status": "active",
+      "file": ".claude/agents/deep-reasoner.md"
+    },
+    "fast-worker": {
+      "department": "orchestration",
+      "description": "Mechanical implementation worker for boilerplate, tests, and routine edits. Use for well-specified, low-ambiguity tasks where throughput matters. Delegated to by the frontier orchestrator for the bulk execution the orchestrator should not spend frontier tokens on.",
+      "created": "",
+      "tools": "Read, Write, Edit, Grep, Glob",
+      "model": "sonnet",
+      "status": "active",
+      "file": ".claude/agents/fast-worker.md"
+    },
+    "advisor": {
+      "department": "orchestration",
+      "description": "Adversarial second opinion on a design, plan, or diff: argues the opposite case, names what is missing, never agrees for agreement's sake.",
+      "created": "",
+      "tools": "Read, Grep, Glob",
+      "model": "inherit",
+      "status": "active",
+      "file": ".claude/agents/advisor.md"
+    },
+    "checker": {
+      "department": "orchestration",
+      "description": "Cheap check-and-report worker: runs tests, greps, lookups, and summaries, then reports the result. Read-only. Never used for hooks, auth, payment, customer data, or a governance floor.",
+      "created": "",
+      "tools": "Read, Grep, Glob, Bash",
+      "model": "haiku",
+      "status": "active",
+      "file": ".claude/agents/checker.md"
+    },
+    "reviewer": {
+      "department": "orchestration",
+      "description": "Phase reviewer over a combined diff: checks the seams between workers, test-first evidence, protected files touched, and enforced-vs-followed honesty. Read-only.",
+      "created": "",
+      "tools": "Read, Grep, Glob, Bash",
+      "model": "opus",
+      "status": "active",
+      "file": ".claude/agents/reviewer.md"
     }
   },
   "departments": {
     "governance": 1,
-    "orchestration": 1,
+    "orchestration": 6,
     "creation": 2,
     "maintenance": 3,
     "memory": 1
   },
-  "total_agents": 8,
+  "total_agents": 13,
   "architecture": "Skill-Based Delegation v5.0 + Plugin-First v4.1",
   "last_updated": "2026-02-15"
 }

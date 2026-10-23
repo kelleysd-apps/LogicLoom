@@ -137,18 +137,15 @@ assert "reports all manifests valid" \
 # v4.1.0:plugins/sdd-memory/.claude-plugin/plugin.json fails), so a customer
 # tree from that era has exactly this shape. Count manifests, as the
 # validator does. §3b plants a manifest-less legacy dir to hold this.
-# Registry-listed (legacy, pending-migration) plugin names for a root, one per
-# line — the validator's own skip set. Empty when the lib or registry is
-# absent, so every sweep below degrades to "inspect everything", exactly what
-# it did before the registry existed.
+# Retired (legacy, pending-migration) plugin names for a root, one per
+# line — the validator's own skip set, read from
+# .logic-loom/config/retired-plugins.txt. Empty when the list is absent, so
+# every sweep below degrades to "inspect everything".
 legacy_plugin_names() {  # $1 = root
   local root="$1"
-  local lib="$root/.logic-loom/lib/release-migrations.sh"
-  local reg="$root/.logic-loom/config/release-migrations.conf"
-  if [ -f "$lib" ] && [ -f "$reg" ]; then
-    # shellcheck source=/dev/null
-    source "$lib"
-    loom_deprecation_rows "$reg" 2>/dev/null | awk -F'\t' '$1 == "plugin" { print $2 }'
+  local reg="$root/.logic-loom/config/retired-plugins.txt"
+  if [ -f "$reg" ]; then
+    grep -v '^[[:space:]]*#' "$reg" | grep -v '^[[:space:]]*$'
   fi
   return 0
 }
@@ -234,16 +231,16 @@ echo ""
 # failure finding #1 reports; expected_checked_line() (§3, above) closes it.
 echo "3b. Checked-count assertion holds on a customer tree with a legacy plugin on disk"
 CUSTFIX="$TMP/customer-tree-legacy"
-mkdir -p "$CUSTFIX/.logic-loom/config" "$CUSTFIX/.logic-loom/lib" \
+mkdir -p "$CUSTFIX/.logic-loom/config" \
          "$CUSTFIX/plugins/sdd-legacy-count/.claude-plugin" \
          "$CUSTFIX/plugins/sdd-legacy-nomanifest/scripts" \
          "$CUSTFIX/plugins/loom-normal-a/.claude-plugin" \
          "$CUSTFIX/plugins/loom-normal-b/.claude-plugin"
-cp "$ROOT/.logic-loom/lib/release-migrations.sh" "$CUSTFIX/.logic-loom/lib/release-migrations.sh"
+# sdd-legacy-nomanifest: a synthetic legacy dir with NO manifest (the v4.1.0 sdd-memory shape)
 {
-  echo "plugin | sdd-legacy-count | removed | none | REMOVE | v1.0.0 | v2.0.0 | synthetic legacy row"
-  echo "plugin | sdd-legacy-nomanifest | removed | none | REMOVE | v1.0.0 | v2.0.0 | synthetic legacy row, dir with NO manifest (the v4.1.0 sdd-memory shape)"
-} > "$CUSTFIX/.logic-loom/config/release-migrations.conf"
+  echo "sdd-legacy-count"
+  echo "sdd-legacy-nomanifest"
+} > "$CUSTFIX/.logic-loom/config/retired-plugins.txt"
 # The legacy manifest carries the OLD inventory shape — the one a customer's
 # leftover plugin really has (`git show v5.0.0:plugins/sdd-git/.claude-plugin/
 # plugin.json` declares "count" three times). The validator must skip it
@@ -535,12 +532,10 @@ echo ""
 # ── 8b. Registry-listed legacy plugins are SKIPPED, not validated ────────────
 echo "8b. A registry-listed legacy plugin's manifest is skipped, not rejected"
 LEGACY_FIX="$TMP/legacy-fixture"
-mkdir -p "$LEGACY_FIX/.logic-loom/config" "$LEGACY_FIX/.logic-loom/lib" \
+mkdir -p "$LEGACY_FIX/.logic-loom/config" \
          "$LEGACY_FIX/plugins/sdd-legacy/.claude-plugin" \
          "$LEGACY_FIX/plugins/loom-fixture/.claude-plugin"
-cp "$ROOT/.logic-loom/lib/release-migrations.sh" "$LEGACY_FIX/.logic-loom/lib/release-migrations.sh"
-echo "plugin | sdd-legacy | removed | none | REMOVE | v1.0.0 | v2.0.0 | synthetic legacy row" \
-  > "$LEGACY_FIX/.logic-loom/config/release-migrations.conf"
+echo "sdd-legacy" > "$LEGACY_FIX/.logic-loom/config/retired-plugins.txt"
 cat > "$LEGACY_FIX/plugins/sdd-legacy/.claude-plugin/plugin.json" <<'JSON'
 { "name": "sdd-legacy", "version": "1.0.0", "dependencies": [],
   "agents": { "count": 1, "list": [] } }

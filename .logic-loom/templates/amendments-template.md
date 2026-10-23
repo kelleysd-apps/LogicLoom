@@ -7,8 +7,8 @@
 
 > Copy this template to `.logic-loom/memory/amendments.md` and edit it there.
 > That file is **yours** — upstream LogicLoom never ships it, so
-> `/update-framework` has nothing to propose against it and your mandates
-> survive every framework update. Do **not** put project mandates in
+> an update never overwrites it (it may offer a reviewed change you approve)
+> and your mandates survive every framework update. Do **not** put project mandates in
 > `constitution.md`; a customized constitution becomes a permanent
 > `conflict-review` file on every upstream constitution change.
 

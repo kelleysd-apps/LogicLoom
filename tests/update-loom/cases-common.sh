@@ -150,7 +150,7 @@ fm=$(ul_frontmatter "$notes/amendments-ladder-plus-three.md")
 ul_t_check "note ladder: project-data is true" ul_t_eq "$(ul_fm_scalar "$fm" project-data)" "true"
 pat=$(ul_strip_quotes "$(ul_fm_scalar "$fm" pattern)")
 ul_t_check "note ladder: the pattern is read with its quotes stripped" ul_t_eq "$pat" '^[[:space:]-]*3[[:space:]]*=[[:space:]]*it changes auth, payment, or customer-data logic'
-kori="$UL_T_ROOT/tests/fixtures/release-migrations/kori-amendments-ladder.before"
+kori="$UL_T_ROOT/tests/update-loom/fixtures/kori/kori-amendments-ladder.before"
 ul_t_check "note ladder: the pattern matches both forms of the planted defect (2 lines)" test "$(grep -cE "$pat" "$kori")" = 2
 ul_t_check "note ladder: the pattern does not match the other 3 line" test "$(grep -E '^[[:space:]-]*3[[:space:]]*=' "$kori" | grep -cvE "$pat")" = 2
 ul_t_check "note ladder: has the Example and may-claim sections" sh -c 'grep -q "^## Example" "$1" && grep -q "^## What this note may claim" "$1"' sh "$notes/amendments-ladder-plus-three.md"

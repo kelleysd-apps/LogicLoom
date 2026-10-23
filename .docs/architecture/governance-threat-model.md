@@ -324,6 +324,45 @@ hidden; close them with the defense-in-depth stack above, not by trusting hooks.
      a structured-argv PreToolUse payload becomes available from the host, or
      subagent auto-approval is ever enabled.
 
+9. **The `/update-loom` engine is an allowlist for subagents, and it is still a
+   string gate (new in 7.0.0).** The engine runs its own git inside
+   `update-loom.sh`, where the git guard cannot see it, so `subagent-git-guard.sh`
+   treats the engine as a name to be reckoned with rather than as git. When a
+   subagent's Bash command contains the token `update-loom.` followed by any
+   characters other than a space or a slash (so `update-loom.sh`, `update-loom.s?`,
+   `update-loom.*` and the bootstrap copy all count; `update-loom-common.sh`, the
+   `tests/update-loom/` directory and `test_update_loom.sh` do not), it is DENIED
+   unless it carries one of `--status`, `--detect-base`, `--plan` or `--help`
+   (a quote or backslash before the `--` is fine) AND none of the engine's other
+   modes (`--stage`, `--finish`, `--undo`, `--abandon`, `--set-base`,
+   `--adapt-save`, `--mark-unresolved`, `--bootstrap-copy`), no `--selftest-*`
+   (quoted or not), no `--upstream-url` and no `--i-am-pointing-at-a-fork`. Those
+   four allowed modes are **no-commit, not read-only**: they fetch into a local ref
+   and may heal a crashed stage's leftovers. A subagent that only wants to read the
+   engine uses the Read and Grep tools, because a Bash command naming the engine
+   with no allowed mode (a `grep` of the file, say) is denied on purpose. The main
+   agent is untouched; its run is gated by the skill's own approval flow.
+
+   **What still passes, by construction of a string gate:**
+   - A **copied or renamed engine**, run in a later call: once a copy sits at
+     `/tmp/x.sh`, `sh /tmp/x.sh --stage` names neither `update-loom.` nor an
+     allowed mode. (The call that makes the copy names the engine, so it is denied
+     unless it also carries an allowed mode; a write by other means is the
+     governance-file guard's concern, not this one's.)
+   - **`eval`** and **interpreter indirection** (`python3 -c "...subprocess..."`).
+   - **A path or mode held in a variable**: `E=update-loom; sh ./$E.sh --stage`
+     never contains the token `update-loom.` (the dot and the extension are
+     separated from the name by the variable), and `M=--st; sh ./x.sh ${M}age`
+     never contains a mode name.
+   - **A mode name assembled from quoted pieces** (`"--st""age"`), the same
+     raw-string-versus-argv residual as the git allowlist above.
+   - A fixed-text match is also **over-broad on purpose**: `cat commands/update-loom.md`
+     is denied for a subagent, because it names `update-loom.` and carries no
+     allowed mode. The cost is a Read call; the alternative is a gap.
+   The engine's own refusals (an unclean tree, a stale plan, the lock, the
+   protected-tree gate) are the real backstop for what the guard cannot see; the
+   guard is the floor a well-meaning worker bumps into, not a sandbox.
+
 ## Bottom line
 
 Governance is a real, model-independent **floor** — it makes the common,

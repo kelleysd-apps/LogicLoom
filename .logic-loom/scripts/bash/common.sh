@@ -636,8 +636,8 @@ get_domain_brief() {
         fi
     done
 
-    # Project overlay (LOOM-0053): project-owned, never written by
-    # /update-framework, so an adopter's own stack description survives an
+    # Project overlay (LOOM-0053): project-owned, never overwritten by
+    # an update (it may offer a reviewed change you approve), so an adopter's own stack description survives an
     # upgrade. Appended AFTER the shipped content so the project's own words
     # come last. Emitted verbatim -- it is the adopter's file, not ours, so no
     # "## Task Brief" heading is required or stripped. Absent overlay ->

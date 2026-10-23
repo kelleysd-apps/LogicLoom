@@ -43,9 +43,8 @@ fi
 # ── Monolithic skills removed ──
 # .claude/skills/ is now a SANCTIONED location for TWO kinds of legitimate,
 # project-owned skill in a customer repo:
-#   1. a skill CONVERTED from a retired plugin by the release-migration
-#      registry's `convert` command (release-migrations.sh,
-#      .docs/guides/MIGRATION_GUIDE.md) — carries a `converted-from:` marker;
+#   1. a skill CONVERTED from a retired plugin by an earlier migration
+#      — carries a `converted-from:` marker;
 #   2. an ORDINARY USER-AUTHORED project skill (written by hand — note that
 #      /create-skill writes under plugins/<plugin>/skills/, not here) that
 #      has nothing to do with any retired plugin, and carries no marker at

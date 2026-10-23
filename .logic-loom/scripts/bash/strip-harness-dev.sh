@@ -24,6 +24,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 cd "$REPO_ROOT"
 
 MANIFEST="$SCRIPT_DIR/template-strip-manifest.txt"
+shopt -s extglob   # manifest globs may use !(a|b) (e.g. artifacts/!(README.md|.gitkeep))
 
 GREEN='\033[0;32m'; BLUE='\033[0;34m'; YELLOW='\033[1;33m'; NC='\033[0m'
 echo -e "${BLUE}LogicLoom strip-harness-dev (manifest: $MANIFEST)${NC}"

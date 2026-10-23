@@ -559,18 +559,17 @@ assert "step 1 does NOT contain the string 'rm -rf'" \
   "! printf '%s' \"\$SD_STEP1\" | grep -qF 'rm -rf'"
 
 # ── uninstall-rot fix (v7.0.0): the receipt's 'uninstall' is a VIEW over
-# runs[], and plugins/loom-maintenance/scripts/record-update-writes.sh (a
-# bash script, run against an ADOPTED customer repo where packaging/ never
-# ships) deliberately never reimplements this derivation — it only appends to
-# runs[] and deletes any now-stale cached 'uninstall'. That design is only
+# runs[]. A bash writer run against an ADOPTED customer repo (where packaging/
+# never ships) can only append to runs[] and drop any now-stale cached
+# 'uninstall' — it cannot reimplement this derivation. That design is only
 # safe if uninstallProcedure() itself — the single source of truth — already
-# covers a run shaped exactly like the one record-update-writes.sh appends
-# (generator "logicloom-update-framework@X", status "complete", "only":
+# covers a run shaped like the one such a writer appends (generator
+# "logicloom-update-framework@X", status "complete", "only":
 # ["update-framework"], no "merge" kind ever). Pin that here, independent of
-# the bash script, so a future change to uninstallProcedure() cannot silently
+# any bash script, so a future change to uninstallProcedure() cannot silently
 # stop covering update-framework-recorded runs.
 echo ""
-echo "── uninstall-rot fix: uninstallProcedure() covers a record-update-writes.sh-shaped run ──"
+echo "── uninstall-rot fix: uninstallProcedure() covers an update-framework-shaped run ──"
 ADOPT_THEN_UPDATE='[
   {"generator":"logicloom-adopt@1.0.0","status":"complete","only":["harness"],
    "wrote":[{"target":"harness","path":".logic-loom/x","kind":"file","sha256":"sha256:aaaa"},

@@ -7,7 +7,8 @@
 # over completely. LogicLoom:
 #   - never invokes it (no hook, command, or script in the harness calls this);
 #   - never inspects it;
-#   - never updates it (/update-framework will not touch it);
+#   - never overwrites it in an update (an update may offer a reviewed change
+#     you approve);
 #   - has no opinion about what a deploy is on your stack.
 #
 # It exists so that `.logic-loom/config/environments.conf` can POINT at the

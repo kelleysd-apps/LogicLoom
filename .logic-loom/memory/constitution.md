@@ -311,7 +311,7 @@ Amendments live in a separate, fork-owned file:
 ```
 
 Seeded from `.logic-loom/templates/amendments-template.md`. Upstream never ships
-`amendments.md`, so `/update-framework` has no upstream counterpart to propose
+`amendments.md`, so an update has no upstream counterpart to propose
 against it: a fork's mandates survive every framework update, and this
 Constitution stays byte-identical to upstream instead of becoming a permanent
 `conflict-review` file. That is the reason the extension point is a separate file

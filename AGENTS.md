@@ -20,7 +20,7 @@ This file is the **Single Source of Truth (SSOT)** for agent information in Logi
 
 **Both files MUST be updated together** when agents or the Cross-Check Disposition change (see Tandem Update Rules below). The canonical **Cross-Check Disposition** paragraph must appear verbatim in both `AGENTS.md` (Tier 1) and `CLAUDE.md` (Standing policies) — a contract test asserts this.
 
-> **Plugin-First Architecture**: All agents live within their respective plugins at `plugins/<plugin>/agents/`. The framework root holds no agent definitions outside of plugins.
+> **Plugin-First Architecture**: Plugin capabilities live within their respective plugins. Claude Code loads only the governance entry agent from `plugins/loom-governance/agents/`; every other agent is a project agent that lives in `.claude/agents/` (plugin agents lose `hooks` / `mcpServers` / `permissionMode`).
 
 ---
 

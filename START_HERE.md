@@ -153,9 +153,9 @@ weaken.
 
 ### Framework updates
 
-Run `/update-framework` inside Claude Code to pull upstream framework enhancements as reviewable, **proposal-based** changes. It is **fetch-only** — it never adds an `upstream` git remote, never pushes/pulls/merges upstream, and commits accepted changes only to **your** current branch. The upstream is configured in `.logic-loom/config/framework-upstream.conf`. See `.docs/guides/FRAMEWORK_SYNC_GUIDE.md`.
+Run `/update-loom` inside Claude Code to bring your copy up to date. It shows a short list of named improvements, each with one plain sentence on what it does for you. Files you never changed take the new version; files you changed are adapted around your edits and you see the result before anything lands. It makes one commit on your current branch, `/update-loom undo` reverses it, and it never pushes. It is **fetch-only** — it never adds an `upstream` git remote. The upstream is configured in `.logic-loom/config/framework-upstream.conf`.
 
-`/update-framework` also evaluates a release-migration registry against your tree — retired plugins you still hold, paths upstream moved, and text-content checks — and offers remove/convert/keep/move per item, briefs you on every standing decision, and, in an adopted install, records what it wrote so later updates can still reach those files. See `.docs/guides/MIGRATION_GUIDE.md`.
+If your copy is still on 6.x, `/update-framework` is the updater you have. It proposes upstream changes for you to accept one by one. The copy you have is the old one, with no handover step: run it once, accept what it offers (at least every path listed in `plugins/loom-maintenance/updates/BUNDLE.sha256`; declining the rest loses nothing), then run `/update-loom`. A copy that already carries the 7.0.0 `/update-framework` hands over by itself. Plugins that LogicLoom has retired are offered for removal as an ordinary improvement. See `.docs/guides/FRAMEWORK_SYNC_GUIDE.md`; if an update stops at the start, see `KNOWN_ISSUES.md`.
 
 ---
 
@@ -348,7 +348,7 @@ source at the repo root or share the root `package.json` / `tests/`. Full rule:
 **LogicLoom never writes to `~/.claude/`.** The harness governs this repository —
 its hooks, constitution, plugins, and commands all live in-repo. Your personal
 Claude Code layer stays yours; nothing in setup, `/initialize-project`, or
-`/update-framework` touches it.
+an update touches it.
 
 That means the two layers have different jobs:
 

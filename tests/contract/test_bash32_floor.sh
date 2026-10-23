@@ -198,23 +198,24 @@ floor_scan_roots() {
 # The anti-decorative backstop: a plugin directory carrying OUR namespace that
 # the registry table does not declare. Such a plugin would be silently unscanned.
 #
-# A customer's leftover legacy plugin (registry-listed in
-# .logic-loom/config/release-migrations.conf, e.g. a stale plugins/sdd-domain-*
+# A customer's leftover legacy plugin (named in
+# .logic-loom/config/retired-plugins.txt, e.g. a stale plugins/sdd-domain-*
 # left over pre-v7.0.0) is neither harness-owned (it is customer-owned — the
 # floor never scanned it, see the header) NOR an orphan (it is declared,
 # just not in CLAUDE.md's table) — so it is excluded from BOTH the scan and
 # the orphan report, and surfaced instead as an informational
 # "legacy plugins pending migration" line (1b, below). This is the one place
-# `.logic-loom/lib/release-migrations.sh`'s `loom_is_deprecated_plugin_dir` is
-# consulted from this suite.
+# `is_retired_plugin` (the retired-plugins.txt lookup) is consulted from this
+# suite.
+is_retired_plugin() {  # $1 = root, $2 = plugin name
+  local list="$1/.logic-loom/config/retired-plugins.txt"
+  [ -f "$list" ] || return 1
+  grep -v '^[[:space:]]*#' "$list" | grep -qxF "$2"
+}
+
 undeclared_harness_shaped() {
-  local r="$1" d name declared reg
+  local r="$1" d name declared
   declared="$(declared_harness_plugins "$r")"
-  reg="$r/.logic-loom/config/release-migrations.conf"
-  if [ -f "$r/.logic-loom/lib/release-migrations.sh" ]; then
-    # shellcheck source=/dev/null
-    source "$r/.logic-loom/lib/release-migrations.sh"
-  fi
   for d in "$r"/plugins/*/; do
     [ -d "$d" ] || continue
     name="${d%/}"; name="${name##*/}"
@@ -222,8 +223,7 @@ undeclared_harness_shaped() {
     # here-string, not a pipe: `grep -q` exits early and pipefail would score a
     # MATCH as a pipeline failure (shell-idiom-policy §6).
     grep -qx "$name" <<< "$declared" && continue
-    if command -v loom_is_deprecated_plugin_dir >/dev/null 2>&1 \
-       && loom_is_deprecated_plugin_dir "$name" "$reg" 2>/dev/null; then
+    if is_retired_plugin "$r" "$name"; then
       continue
     fi
     printf '%s\n' "$name"
@@ -231,24 +231,20 @@ undeclared_harness_shaped() {
   return 0
 }
 
-# Registry-listed plugin dirs present on disk but undeclared in CLAUDE.md — the
+# Retired plugin dirs present on disk but undeclared in CLAUDE.md — the
 # customer-owned, not-scanned, pending-migration set undeclared_harness_shaped
 # above now excludes. A separate function (not folded into the printed
 # ORPHANS/undeclared set above) so the two lists never merge into one meaning.
 legacy_plugins_pending() {
-  local r="$1" d name declared reg
-  [ -f "$r/.logic-loom/lib/release-migrations.sh" ] || return 0
+  local r="$1" d name declared
+  [ -f "$r/.logic-loom/config/retired-plugins.txt" ] || return 0
   declared="$(declared_harness_plugins "$r")"
-  reg="$r/.logic-loom/config/release-migrations.conf"
-  # shellcheck source=/dev/null
-  source "$r/.logic-loom/lib/release-migrations.sh"
-  command -v loom_is_deprecated_plugin_dir >/dev/null 2>&1 || return 0
   for d in "$r"/plugins/*/; do
     [ -d "$d" ] || continue
     name="${d%/}"; name="${name##*/}"
     case "$name" in loom-*|sdd-*) ;; *) continue ;; esac
     grep -qx "$name" <<< "$declared" && continue
-    loom_is_deprecated_plugin_dir "$name" "$reg" 2>/dev/null && printf '%s\n' "$name"
+    is_retired_plugin "$r" "$name" && printf '%s\n' "$name"
   done
   return 0
 }
@@ -390,19 +386,17 @@ assert "an UNDECLARED loom-* plugin is flagged by name (registry drift is loud)"
        "[ \"\$(undeclared_harness_shaped \"\$SR\")\" = 'loom-orphan' ]"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# A registry-listed legacy plugin (customer-owned, pending migration) must be
+# A retired legacy plugin (customer-owned, pending migration) must be
 # excluded from BOTH the floor scan and the orphan report — it is neither
 # harness-owned nor an orphan, just undeclared-but-known. loom-orphan (above)
 # must still be caught: a real registry alongside it proves the exemption did
 # not swallow genuine drift.
-mkdir -p "$SR/.logic-loom/config" "$SR/.logic-loom/lib"
-cp "$ROOT/.logic-loom/lib/release-migrations.sh" "$SR/.logic-loom/lib/release-migrations.sh"
-echo "plugin | sdd-legacy | removed | none | REMOVE | v1.0.0 | v2.0.0 | synthetic legacy row" \
-  > "$SR/.logic-loom/config/release-migrations.conf"
+mkdir -p "$SR/.logic-loom/config"
+echo "sdd-legacy" > "$SR/.logic-loom/config/retired-plugins.txt"
 mkdir -p "$SR/plugins/sdd-legacy/scripts"
 printf '#!/usr/bin/env bash\ndeclare -A LEGACY\n' > "$SR/plugins/sdd-legacy/scripts/x.sh"
 SR_UNDECLARED="$(undeclared_harness_shaped "$SR" | tr '\n' ' ' | sed 's/ $//')"
-assert "with a real registry present, undeclared_harness_shaped prints EXACTLY loom-orphan (sdd-legacy excluded)" \
+assert "with a real retired list present, undeclared_harness_shaped prints EXACTLY loom-orphan (sdd-legacy excluded)" \
        "[ \"\$SR_UNDECLARED\" = 'loom-orphan' ]"
 SR_LEGACY="$(legacy_plugins_pending "$SR" | tr '\n' ' ' | sed 's/ $//')"
 assert "legacy_plugins_pending reports sdd-legacy (customer-owned, not scanned)" \
@@ -421,7 +415,7 @@ done
 # exemption logic exists, since floor_scan_roots is scoped to CLAUDE.md-
 # DECLARED plugins only (see "Ownership" above), and sdd-legacy is
 # deliberately never declared there. It does NOT exercise
-# loom_is_deprecated_plugin_dir; kept only as a sanity check that the scan
+# is_retired_plugin; kept only as a sanity check that the scan
 # roots themselves stay correctly scoped.
 assert "floor_scan_roots never emits plugins/sdd-legacy as a root (undeclared in CLAUDE.md, independent of the exemption)" \
        "! grep -q 'sdd-legacy' <<< \"\$SR_HITS2\""
@@ -429,37 +423,30 @@ assert "…while loom-example's planted 'declare -A' still IS (the exemption is 
        "grep -q 'loom-example/scripts/ours.sh' <<< \"\$SR_HITS2\""
 
 # The REAL test of the exemption: undeclared_harness_shaped()/
-# legacy_plugins_pending() consult loom_is_deprecated_plugin_dir directly (not
-# floor_scan_roots), and BOTH functions re-source "$r/.logic-loom/lib/
-# release-migrations.sh" on every call — so `unset -f` on the current shell's
-# copy of the function is pointless, it would just get re-sourced back. The
-# only way to genuinely plant this regression is to neuter the copy of the
-# library the fixture itself points at, exactly as a real regression in
-# release-migrations.sh would. With the exemption neutered, the outcome must
-# FLIP — sdd-legacy stops being exempted and is reported as a genuine orphan
-# (which section 1b would fail the suite on), same as an undeclared
-# loom-*/sdd-* dir with NO registry row already is. This is what finding #2
-# ("show it fails when the exemption logic is removed") demands: a planted
-# regression in the exemption itself must break this suite, not just leave a
-# vacuous scan-root check green.
-cp "$SR/.logic-loom/lib/release-migrations.sh" "$TMP/release-migrations.sh.orig"
-{
-  cat "$SR/.logic-loom/lib/release-migrations.sh"
-  printf '\n# PLANTED REGRESSION (test-only): neuter the legacy-plugin exemption.\n'
-  printf 'loom_is_deprecated_plugin_dir() { return 1; }\n'
-} > "$SR/.logic-loom/lib/release-migrations.sh.neutered"
-mv "$SR/.logic-loom/lib/release-migrations.sh.neutered" "$SR/.logic-loom/lib/release-migrations.sh"
+# legacy_plugins_pending() consult is_retired_plugin directly (not
+# floor_scan_roots), reading the fixture's own
+# .logic-loom/config/retired-plugins.txt on every call. The way to genuinely
+# plant this regression is to neuter that list in the fixture, exactly as a
+# real regression (a dropped or emptied retired-plugins.txt) would. With the
+# exemption neutered, the outcome must FLIP — sdd-legacy stops being exempted
+# and is reported as a genuine orphan (which section 1b would fail the suite
+# on), same as an undeclared loom-*/sdd-* dir with NO list entry already is.
+# This is what finding #2 ("show it fails when the exemption logic is
+# removed") demands: a planted regression in the exemption itself must break
+# this suite, not just leave a vacuous scan-root check green.
+cp "$SR/.logic-loom/config/retired-plugins.txt" "$TMP/retired-plugins.txt.orig"
+: > "$SR/.logic-loom/config/retired-plugins.txt"
 SR_UNDECLARED_NOEXEMPT="$(undeclared_harness_shaped "$SR" | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
 SR_LEGACY_NOEXEMPT="$(legacy_plugins_pending "$SR" | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
 assert "exemption REMOVED: sdd-legacy IS now reported as an undeclared/orphan plugin (proves the exemption was load-bearing)" \
        "grep -qw 'sdd-legacy' <<< \"\$SR_UNDECLARED_NOEXEMPT\""
-assert "exemption REMOVED: the genuinely-undeclared, non-registry loom-orphan is STILL reported either way" \
+assert "exemption REMOVED: the genuinely-undeclared, non-retired loom-orphan is STILL reported either way" \
        "grep -qw 'loom-orphan' <<< \"\$SR_UNDECLARED_NOEXEMPT\""
 assert "exemption REMOVED: legacy_plugins_pending reports nothing (it is the sole caller of that function)" \
        "[ -z \"\$SR_LEGACY_NOEXEMPT\" ]"
-# Restore the fixture's library and confirm the original, correct outcome
+# Restore the fixture's list and confirm the original, correct outcome
 # returns — the "passes after the fix" half of the same proof.
-cp "$TMP/release-migrations.sh.orig" "$SR/.logic-loom/lib/release-migrations.sh"
+cp "$TMP/retired-plugins.txt.orig" "$SR/.logic-loom/config/retired-plugins.txt"
 SR_UNDECLARED_RESTORED="$(undeclared_harness_shaped "$SR" | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
 SR_LEGACY_RESTORED="$(legacy_plugins_pending "$SR" | tr '\n' ' ' | sed 's/^ *//;s/ *$//')"
 assert "exemption RESTORED: undeclared_harness_shaped again excludes sdd-legacy (only loom-orphan reported)" \

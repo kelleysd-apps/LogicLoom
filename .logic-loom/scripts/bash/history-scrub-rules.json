@@ -449,6 +449,12 @@
           "match": "id_prefix    = LOOM",
           "replacement": "id_prefix    = __UNSET__",
           "note": "Reset our id prefix. LOOM is immutable on dev-main (ids already minted) but must not ship: a cloner minting LOOM-NNNN would collide with ours. Alignment whitespace is part of the literal."
+        },
+        {
+          "op": "genericize",
+          "match": "repo         = kelleysd-apps/LogicLoom",
+          "replacement": "# repo         = acme/widgets",
+          "note": "Reset our repo pointer. `repo` is OPTIONAL and documented as SHIPPED COMMENTED OUT, so the promoted form is a commented example, never our org/repo. Missed by the original three-key reset; it shipped kelleysd-apps/LogicLoom to every template clone. Alignment whitespace is part of the literal."
         }
       ]
     },

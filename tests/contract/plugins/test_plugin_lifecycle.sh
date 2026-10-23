@@ -29,20 +29,12 @@ TREE_KIND="$(loom_tree_kind "$ROOT")"
 # run zero of the sdd-domain-* assertions on such a tree.
 loom_require_consistent_tree "$ROOT" || exit 1
 
-# Registry-listed plugin dirs (release-migration registry, v7.0.0) are
-# customer-owned pending-migration dirs on a sanitized/adopted tree — the
-# harness never ships one. loom_is_deprecated_plugin_dir is the one shared
-# predicate for "is this a known-legacy plugin name", sourced from the lib
-# when present (it always is on a tree that ships .logic-loom/lib/).
-if [ -f "$ROOT/.logic-loom/lib/release-migrations.sh" ]; then
-  # shellcheck source=/dev/null
-  source "$ROOT/.logic-loom/lib/release-migrations.sh"
-fi
-REG="$ROOT/.logic-loom/config/release-migrations.conf"
+# Retired plugin dirs (.logic-loom/config/retired-plugins.txt) are
+# customer-owned on a sanitized/adopted tree — the harness never ships one.
+REG="$ROOT/.logic-loom/config/retired-plugins.txt"
 is_registry_listed() {  # $1 = plugin name
-  command -v loom_is_deprecated_plugin_dir >/dev/null 2>&1 || return 1
   [ -f "$REG" ] || return 1
-  loom_is_deprecated_plugin_dir "$1" "$REG" 2>/dev/null
+  grep -v '^[[:space:]]*#' "$REG" | grep -qxF "$1"
 }
 
 echo "═══ Plugin Lifecycle Contract Tests ═══"
@@ -161,7 +153,7 @@ assert "LOOM-0052: constitutional-governance-agent stays under loom-governance (
 # anywhere under plugins/ -- constitutional-governance-agent, and nothing else.
 # Exclude registry-listed (pending-migration) plugin dirs from the count — a
 # customer's leftover legacy plugin may still carry its own agents/*.md, and
-# that is not this assertion's business (it is the release-migration scan's).
+# that is not this assertion's business (it is /update-loom's).
 EXCLUDED_AGENT_DIRS=""
 PLUGIN_AGENT_FILES="$(find plugins -path '*/agents/*.md' 2>/dev/null)"
 PLUGIN_AGENT_COUNT=0

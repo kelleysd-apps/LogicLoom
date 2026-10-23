@@ -106,6 +106,11 @@ plugins/loom-maintenance/commands/promote.md
 .claude/commands/promote.md
 .logic-loom/scripts/bash/history-scrub.sh
 .logic-loom/scripts/bash/history-scrub-rules.json
+# The update-bundle generator is release machinery too: it writes
+# plugins/loom-maintenance/updates/BUNDLE.sha256 at promote time. A customer
+# never regenerates the manifest (it ships committed and current), and
+# tests/contract/test_update_bundle.sh SKIPs cleanly when the generator is absent.
+.logic-loom/scripts/bash/build-update-bundle.sh
 #
 # NOTE: .github/workflows/promote-to-main.yml is intentionally NOT stripped here.
 # In the SINGLE-PUBLIC-REPO model the release workflow must live on the default
@@ -175,9 +180,14 @@ CHANGELOG.md            # the harness's own version history (v6.2 dev-loop, etc.
 #     blocked the adopter-facing include from ever matching anything. Add a new
 #     LogicLoom-authored artifact here WHEN YOU ADD IT — do not rediscover this
 #     as a leak.
-artifacts/harness-graph.html
-artifacts/logicloom-vision.html
-artifacts/backlog-dashboard.html
+#
+#     SUPERSEDED BY THE EXTGLOB BELOW: the per-file list above let any file
+#     added later escape (artifacts/kori-beta-install-handoff.md, a document
+#     addressed to another team, shipped to template clones). The rule is now
+#     "everything in artifacts/ EXCEPT README.md and .gitkeep" -- an extglob,
+#     which strip-harness-dev.sh and leak-guard.sh both enable (shopt -s
+#     extglob) before matching. No new artifact needs adding here.
+artifacts/!(README.md|.gitkeep)
 
 # --- Project brain: the CONVENTION ships (README + layer names + the
 #     frontmatter contract), the CONTENTS are ours end to end. Same class as

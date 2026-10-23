@@ -174,6 +174,7 @@ The complete installed set (32):
 | `qa-validation` | loom-governance |
 | `environment-scaffolding` | loom-maintenance |
 | `framework-updater` | loom-maintenance |
+| `update-loom` | loom-maintenance |
 | `mcp-server-setup` | loom-maintenance |
 | `project-initialization` | loom-maintenance |
 | `promotion-lifecycle` | loom-maintenance |

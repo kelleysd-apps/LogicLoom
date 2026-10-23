@@ -65,7 +65,7 @@ Coordinators use Opus 4.8; domain workers use Sonnet with an isolated brief.
 
 ---
 
-## Agent Registry (6 plugin agents + 4 project agents)
+## Agent Registry (6 plugin agents + 9 project agents)
 
 ### loom-governance (1)
 - **constitutional-governance-agent** — Primary entry point, governance enforcement (opus)
@@ -84,13 +84,16 @@ Coordinators use Opus 4.8; domain workers use Sonnet with an isolated brief.
 ### loom-memory (1)
 - **memory-context-agent** — Memory search + context injection via preflight hook (haiku)
 
-### Project agents — `.claude/agents/` (4)
+### Project agents — `.claude/agents/` (9)
 
 File-based, NOT plugin agents (plugin agents lose `hooks` / `mcpServers` /
 `permissionMode`). They load at session start — restart to pick up edits.
 
 - **deep-reasoner** — Architecture decisions, hard debugging (`opus`, effort `high`) — `.claude/agents/deep-reasoner.md`
 - **fast-worker** — Boilerplate, tests, routine edits (`sonnet`, effort `medium`) — `.claude/agents/fast-worker.md`
+- **advisor** — Adversarial second opinion on a design, plan, or diff, read-only (`inherit`, effort `medium`) — `.claude/agents/advisor.md`
+- **checker** — Cheap check-and-report worker; never for floor-adjacent work (`haiku`) — `.claude/agents/checker.md`
+- **reviewer** — Phase review of a combined diff, read-only (`opus`, effort `high`) — `.claude/agents/reviewer.md`
 - **update-adapter** — `/update-loom`: returns one adapted file body, read-only (`sonnet`) — `.claude/agents/update-adapter.md`
 - **update-reviewer** — `/update-loom`: reviews the update plan, read-only (`opus`) — `.claude/agents/update-reviewer.md`
 

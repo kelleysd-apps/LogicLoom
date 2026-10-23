@@ -51,6 +51,7 @@
 # bash 3.2 safe: no associative arrays, no mapfile, no ${var,,}.
 # Overridable for meta-testing: LOOM_STRIP_MANIFEST.
 set -uo pipefail
+shopt -s extglob   # the strip manifest uses an extglob entry: artifacts/!(README.md|.gitkeep)
 
 PASS=0; FAIL=0; TOTAL=0; SKIP=0
 assert() {

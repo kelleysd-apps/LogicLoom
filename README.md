@@ -4,10 +4,10 @@
 
 LogicLoom is a Claude Code harness for building software with disciplined multi-agent loops. Its durable core is **constitutional governance, enforced by hooks** (not by per-message ceremony). On top of that core sit **interchangeable workflow packs** — none privileged: a **swarm** pack (vision → PRD → plan → scope-bounded swarm) and an **SDD waterfall** pack (`/specification`). Pick the pack that matches the problem.
 
-> **`/update-framework` not working?** If it fails with
-> `.sdd-sync-ref is NOT reachable from upstream main`, that's a known issue in
-> v6.3.1 / v6.4.0 with a one-line fix — see
-> **[KNOWN_ISSUES.md](KNOWN_ISSUES.md)**.
+> **Update stopping at the start?** If `/update-framework` fails with
+> `.sdd-sync-ref is NOT reachable from upstream main`, or the file is missing,
+> follow the step-by-step repair in **[KNOWN_ISSUES.md](KNOWN_ISSUES.md)**, or
+> run `npx logicloom@7 update-bootstrap` (ships with 7.0.0).
 
 ---
 
@@ -197,7 +197,7 @@ LogicLoom's own plugins live in `plugins/` and are loaded directly — see Plugi
 | `loom-memory` | orchestration | 3-tier memory with hybrid BM25/vector search |
 | `loom-creation` | core | `/create-prd`, `/create-agent`, `/create-plugin` |
 | `loom-git` | core | `/git-push`, `/finalize` (`/code-review` is an external Claude Code command, not shipped here) |
-| `loom-maintenance` | core tooling | `/update-framework`, `/initialize-project`, `/scaffold-environments`, `/promote-dev`, `/promote-staging`, `/promote-prod` |
+| `loom-maintenance` | core tooling | `/update-loom`, `/update-framework`, `/initialize-project`, `/scaffold-environments`, `/promote-dev`, `/promote-staging`, `/promote-prod` |
 | `sdd-specification` | SDD pack | `/specification` waterfall (keeps `sdd-` — it *is* the SDD workflow) |
 
 Domain expertise is **not** a plugin: the 7 domains (frontend, backend, database, testing, security, performance, devops) are **briefs** in `plugins/loom-governance/domain-briefs/`, injected into swarm/team workers via `get_domain_brief`.
@@ -261,7 +261,8 @@ Pick the layout that matches the problem shape. New exploratory work belongs in 
 | `/create-plugin` | Create new LogicLoom plugin |
 | `/create-agent` | Create specialized subagent |
 | `/create-skill` | Create new agent skill |
-| `/update-framework` | Check for upstream enhancements |
+| `/update-loom` | Bring your copy up to date as a short list of named improvements; one undoable commit |
+| `/update-framework` | Older updater for 6.x copies; hands over to `/update-loom` |
 | `/initialize-project` | Post-PRD project customization (also picks the gate-policy posture) |
 
 ### Environment promotion

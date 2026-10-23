@@ -29,6 +29,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # stripped this very script + manifest. The manifest travels WITH the script.
 REPO_ROOT="${LOOM_AUDIT_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 MANIFEST="$SCRIPT_DIR/template-strip-manifest.txt"
+shopt -s extglob   # manifest globs may use !(a|b) (e.g. artifacts/!(README.md|.gitkeep))
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 FAIL=0; WARN=0

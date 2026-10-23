@@ -110,18 +110,28 @@ registry index*.
 
 ## Shipping a release
 
-1. **Add the registry rows.** A `plugin` row for every plugin removed or
-   renamed since the previous release, a `path` row for every moved path, a
-   `content` row for every shipped text a customer must change by hand — or
-   exactly **one** `none` row when nothing adopter-facing changed. Grammar
-   and the four kinds: `.docs/guides/MIGRATION_GUIDE.md`.
-2. **Write the `### Migrating from …` subsection** in the `CHANGELOG.md`
-   entry for this release, whenever any non-`none` row names it.
-3. **Run `bash tests/contract/test_release_migrations.sh`.** Its release
-   gate fails a stamped release that declares no migration rows at all; its
-   removal guard (`release-migrations.sh check-release --since auto`, also
-   run on every push by `plugin-tests.yml` and in the promote gate) fails a
-   release that drops a `plugins/<x>` or `mcp-servers/<x>` directory since
-   the previous tag without a row naming it. The guard verifies structure —
-   that a removal was declared — never that a `content` row's `proposal:` is
-   the *right* text for what changed; that judgment stays yours.
+1. **Write a note for every adopter-facing change.** Anything an adopter
+   receives or must act on (a retired or renamed plugin, a moved path, a
+   changed default, a safety fix, a text edit in a file they own) ships as an
+   improvement note at `plugins/loom-maintenance/updates/<release>/<id>.md`:
+   one plain sentence on what it does for them, the files it touches, and an
+   executable check. Format rules: `plugins/loom-maintenance/scripts/updates-lint.sh`.
+   Retired plugin names also go in `.logic-loom/config/retired-plugins.txt`.
+2. **Make the check able to fail.** A check that always passes proves nothing.
+   `tests/contract/test_update_notes.sh` runs each check against a good tree
+   (it must pass) and a planted defect (it must fail with a one-line hint).
+3. **Ask what two copies each see.** For every change, ask what a 6.x copy and
+   a 7.x copy each see: a 6.x copy runs its own, older `/update-framework` once
+   (it has no handover step, so the CHANGELOG must say to accept the updater
+   files and then run `/update-loom`), a 7.x copy goes through `/update-loom`.
+   If the answer differs, or is "nothing", fix the note before shipping.
+4. **Add a `### Migrating from …` subsection** to the `CHANGELOG.md` entry for
+   the release whenever a note asks the adopter to do something by hand.
+5. **Notes and the engine are protected paths.** `plugins/loom-maintenance/updates/`
+   and `plugins/loom-maintenance/scripts/` are on `governance.conf`'s
+   `protected_paths` list, so a subagent cannot write them and a main-agent edit
+   raises an approval prompt for each file. Edit them in the main session and
+   expect that prompt, or have a worker write the complete new file to a draft
+   location and let the main session copy it in. After any change to a file listed
+   in `plugins/loom-maintenance/updates/BUNDLE.sha256`, regenerate that manifest
+   with the bundle generator in the LogicLoom repository (`--write`).

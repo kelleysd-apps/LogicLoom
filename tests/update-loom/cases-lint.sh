@@ -208,7 +208,7 @@ expect_problem "rule 8: 9.0.0 requiring 10.0.0 is a later release" requires-late
 expect_problem "rule 8: a safety note may not require a non-safety note" safety-requires-nonsafety alpha requires-safety 1 0 2
 
 # ------------------------------------------------------------ rule 9: relaxes
-expect_problem "rule 9: relaxes on a safety note" relaxes-safety alpha relaxes-safety 1 0 1
+expect_clean "rule 9: relaxes on a safety note is allowed" ok-relaxes-safety 0 1
 expect_problem "rule 9: relaxes entry in the wrong shape" relaxes-format alpha relaxes-format 1 0 1
 expect_problem "rule 9: relaxes names a path the note does not touch" relaxes-path alpha relaxes-path 1 0 1
 # the tab form is accepted as well as the documented :: form

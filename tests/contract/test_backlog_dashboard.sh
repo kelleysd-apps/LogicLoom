@@ -432,7 +432,7 @@ echo "12. artifacts/ is declared, and our own artifacts are stripped"
 if [ "$TREE_KIND" = "sanitized" ]; then
   skip "strip manifest exists" \
     "strip manifest present — sanitized tree (maintainer-only file)"
-  skip "manifest strips each of our own artifacts/ pages individually (LOOM-0049)" \
+  skip "manifest strips every artifacts/ content file except README.md and .gitkeep (extglob; LOOM-0049 + per-file-list leak fix)" \
     "strip manifest present — sanitized tree (maintainer-only file)"
   skip "the manifest entry carries its reason" \
     "strip manifest present — sanitized tree (maintainer-only file)"
@@ -444,10 +444,11 @@ assert "strip manifest exists" "[ -f '$MANIFEST' ]"
 # including any README/.gitkeep, which blocked the adopt-package fix below
 # (payload-manifest.txt builds from THIS already-stripped tree, so an
 # `include: artifacts/README.md` there selects nothing if this manifest still
-# removes the whole directory). Each of our OWN artifact pages is now named
-# individually — the same shape .brain/'s per-child list already uses.
-assert "manifest strips each of our own artifacts/ pages individually (LOOM-0049)" \
-  "grep -qxF 'artifacts/harness-graph.html' '$MANIFEST' && grep -qxF 'artifacts/logicloom-vision.html' '$MANIFEST' && grep -qxF 'artifacts/backlog-dashboard.html' '$MANIFEST'"
+# removes the whole directory). The rule is now one extglob (everything but
+# README.md/.gitkeep): a per-file list let artifacts/kori-beta-install-handoff.md
+# ship to template clones.
+assert "manifest strips every artifacts/ content file except README.md and .gitkeep (extglob; LOOM-0049 + per-file-list leak fix)" \
+  "grep -qxF 'artifacts/!(README.md|.gitkeep)' '$MANIFEST'"
 assert "the manifest entry carries its reason" \
   "grep -q 'Repo-root .artifacts/.' '$MANIFEST'"
 assert "artifacts/README.md and .gitkeep are NOT stripped (they ship, LOOM-0049)" \

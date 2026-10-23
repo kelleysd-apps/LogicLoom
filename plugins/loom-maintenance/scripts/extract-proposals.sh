@@ -486,8 +486,7 @@ extract_proposals() {
     # they are suppressed so the stderr summary can name them instead of only
     # counting them. See the adopted-repo rot gap: a file first added through
     # /update-framework is never in the receipt's wrote[], so its next upstream
-    # edit lands here every time until `record-update-writes.sh --reconcile`
-    # (or an explicit record) teaches the receipt about it.
+    # edit lands here every time.
     local suppressed_unowned_paths=""
     while IFS=$'\t' read -r status file_path new_path; do
         [ -z "$status" ] && continue
@@ -693,7 +692,6 @@ extract_proposals() {
                 if [ "$total_lines" -gt 20 ]; then
                     echo "... and $((total_lines - 20)) more" >&2
                 fi
-                echo "If any of these were added by /update-framework before v7.0.0, run: bash plugins/loom-maintenance/scripts/record-update-writes.sh --reconcile" >&2
             fi
         else
             echo "DEGRADED FILTERING: .logicloom-adopt-receipt.json is MISSING or UNREADABLE, so precise ownership-based filtering is unavailable this run. Filtering has fallen back to a CONSERVATIVE DENY-LIST — only known-dangerous/known-not-ours paths (root CLAUDE.md, AGENTS.md, README.md, package.json; anything under .github/ or tests/; TEMPLATE_INIT.md; merge channels) are suppressed, and every other upstream change is being OFFERED even though this repo's actual ownership is unverified. This is NOT the same as 'upstream changed nothing.' Restore .logicloom-adopt-receipt.json (or commit it to this repo) to get precise, ownership-based filtering back." >&2

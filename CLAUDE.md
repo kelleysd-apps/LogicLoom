@@ -246,7 +246,8 @@ See `features/README.md` for the full convention.
 | `/create-agent` | Create specialized subagent | loom-creation |
 | `/create-plugin` | Create new LogicLoom plugin | loom-creation |
 | `/create-skill` | Create new skill | loom-creation |
-| `/update-framework` | Check and apply upstream enhancements | loom-maintenance |
+| `/update-loom` | Bring this copy up to date as a short list of named improvements; one undoable commit, never pushes | loom-maintenance |
+| `/update-framework` | Older updater, for 6.x copies; hands over to `/update-loom` | loom-maintenance |
 | `/initialize-project` | Post-PRD project customization | loom-maintenance |
 
 Domain detection (preflight hook): keywords map to a **domain brief** in the
@@ -402,7 +403,7 @@ All framework capabilities are **discrete installable plugins** under
 | `loom-orchestrator-hook` | core | Preflight domain detection + worker-brief recommendations |
 | `loom-creation` | core tooling | `/create-prd`, `/create-skill`, `/create-agent`, `/create-plugin` |
 | `loom-git` | core tooling | `/git-push`, `/finalize` |
-| `loom-maintenance` | core tooling | `/update-framework`, `/initialize-project`, `/scaffold-environments`, `/promote-dev`, `/promote-staging`, `/promote-prod`, and the maintainer-only `/promote` (stripped at release) |
+| `loom-maintenance` | core tooling | `/update-loom`, `/update-framework`, `/initialize-project`, `/scaffold-environments`, `/promote-dev`, `/promote-staging`, `/promote-prod`, and the maintainer-only `/promote` (stripped at release) |
 | `loom-orchestrator` | swarm pack | `/swarm` (explore/implement/freeform), `/research`, `/cross-check`, `/plan-review`, `/review-team`, `/retro`, `/distill`, `/build-team`, `/fullstack-team` |
 | `sdd-specification` | SDD pack | `/specification` unified waterfall (keeps `sdd-` — it *is* the SDD workflow) |
 
@@ -420,10 +421,10 @@ directory fails the suite, and so does any `loom-*` / `sdd-*` directory the
 table does **not** declare — so a harness plugin cannot be dropped from the scan
 by quietly dropping a row. Do not name your own plugin `loom-*` or `sdd-*`.
 
-A `loom-*`/`sdd-*` directory that upstream retired is listed in
-`.logic-loom/config/release-migrations.conf` and is reported as pending
-migration by the floor test, the manifest validator and the lifecycle suite
-rather than failing them.
+A `loom-*`/`sdd-*` directory that upstream retired is listed by name in
+`.logic-loom/config/retired-plugins.txt` and is reported as pending removal by
+the floor test, the manifest validator and the lifecycle suite rather than
+failing them. `/update-loom` offers the removal as a named improvement.
 
 ### Plugin command bridge
 
@@ -645,18 +646,22 @@ reference: `.docs/architecture/orchestrator-worker-ladder.md`.
 
 The framework's cloner-init machinery is **UNTOUCHED**:
 
-- `/update-framework` — pulls upstream LogicLoom enhancements
+- `/update-loom` — brings a copy up to date with upstream LogicLoom
+- `/update-framework` — the older updater; still works for 6.x copies and hands
+  over to `/update-loom` once the new updater has arrived
 - `.sdd-sync-ref` — upstream pointer (filename preserved for backwards compatibility with already-cloned projects)
 - `/initialize-project` — post-PRD project customization
 
-`/update-framework` (Step 3b) evaluates `.logic-loom/config/release-migrations.conf`
-— every plugin LogicLoom ever retired, moved paths, and content checks — against
-this tree and offers remove / convert-to-local / keep / move per item; decisions
-live in the project-owned `.logic-loom/config/migration-decisions.conf` and are
-briefed on every run; adopted installs additionally record what an update wrote
-with `record-update-writes.sh` so later updates reach those files; a release must
-declare its rows or a `none` row (`release-migrations.sh check-release`, gated at
-promote and on every push); guide: `.docs/guides/MIGRATION_GUIDE.md`.
+`/update-loom` presents an update as a short list of **named improvement
+notes** (`plugins/loom-maintenance/updates/<release>/<id>.md`). Each note says
+in one plain sentence what it does for you and carries an executable check that
+can fail, so a note is offered only where it applies and is reported done only
+when the check passes. Files you never changed take the new version; files you
+changed are adapted around your edits by a read-only agent, and you see the
+result first. It lands as one commit on your branch that `/update-loom undo`
+reverses, and it never pushes. Plugins LogicLoom retired are listed by name in
+`.logic-loom/config/retired-plugins.txt`. A release that changes anything an
+adopter receives ships a note for it (see `plugins/CONTRIBUTING.md`).
 
 ---
 

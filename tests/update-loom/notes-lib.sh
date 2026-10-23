@@ -217,7 +217,14 @@ un_run() { # NOTES_DIR FIXTURES_DIR GOOD_OVERLAY LINT_FLAGS (the last two may be
         un_say BAD "$ur_id" "$ur_lab tree: check failed (exit $UN_RC): $UN_LAST"
       fi
     done
-    if [ "$ur_real" = 0 ]; then
+    # A project-data note's file is fork-owned and never in the template (or any shipped
+    # tree), so its check legitimately skips everywhere; the planted defect proves it.
+    ur_pd=$(awk '
+      NR == 1 && $0 != "---" { exit }
+      NR > 1 && $0 == "---" { exit }
+      /^project-data:/ { v = $0; sub(/^project-data:[ \t]*/, "", v); sub(/[ \t]+$/, "", v); print v; exit }
+    ' "$ur_md")
+    if [ "$ur_real" = 0 ] && [ "$ur_pd" != true ]; then
       un_say BAD "$ur_id" "check skipped in all three trees: it never proved anything (need at least one real pass)"
     fi
     if [ ! -d "$ur_fx/$ur_id" ]; then

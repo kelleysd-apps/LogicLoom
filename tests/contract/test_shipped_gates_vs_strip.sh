@@ -335,6 +335,7 @@ else
 Constitutional Compliance Check :: multi-line `run: |` block behind a step-level `if:`; a best-effort advisory report (`|| true`) that cannot redden a cloner's first push, so it cannot be a shipped gate demanding a stripped path.
 Run Update Loom Engine Tests :: single-line `run: sh tests/contract/test_update_loom.sh`; ci_steps() derives only bash|python3 interpreters, so the POSIX-sh interpreter is why it is underived, not because it is unscannable. It SHIPS (tests/** and plugins/** are shipped; none of the engine files is on the strip manifest) and is meant to run on a customer tree. It was run against a tree with every plain-removal strip entry applied and came out green (1148 passed, 0 failed).
 Run Update Loom Notes Tests :: single-line `run: sh tests/contract/test_update_notes.sh`; same reason as Run Update Loom Engine Tests (POSIX-sh interpreter, so underived, not unscannable). It SHIPS (tests/** and plugins/** are shipped), reads only the update notes under plugins/loom-maintenance/updates and builds its own scratch trees, and is meant to run on a customer tree.
+Run Update Loom Bundle Manifest Tests :: single-line `run: sh tests/contract/test_update_bundle.sh`; same reason as Run Update Loom Engine Tests (POSIX-sh interpreter, so underived, not unscannable). It SHIPS (tests/** is shipped), proves the generator .logic-loom/scripts/bash/build-update-bundle.sh on a scratch tree it builds itself, and checks the committed plugins/loom-maintenance/updates/BUNDLE.sha256 against the tree. It prints SKIP and exits 0 when the generator is absent, so a release tree that strips maintainer scripts stays green.
 ACC
   N_TOTAL="$(ci_run_total "$CI_WF")"
   N_STEPS="$(ci_steps "$CI_WF" | grep -c . || true)"
@@ -408,6 +409,24 @@ EOF
       echo "     assertions. Do NOT narrow the strip manifest to suit a test."
     fi
     assert "no shipped CI step fails on a stripped tree" "[ -z \"\$VIOL\" ]"
+    # ── RELEASE-LEAK REGRESSIONS, asserted on the REAL pipeline's output ──────
+    # (1) The promoted project.conf must not carry OUR repo. history-scrub resets
+    #     slug/name/prefix; `repo` was once left stamped and shipped
+    #     `kelleysd-apps/LogicLoom` to every template clone.
+    # (2) artifacts/ ships its CONVENTION only. Every other file in it is ours —
+    #     including ones added after the manifest was written (a per-file list
+    #     let kori-beta-install-handoff.md through).
+    PC="$STRIPPED_TREE/tree/.logic-loom/config/project.conf"
+    assert "release tree: project.conf has no uncommented repo = naming kelleysd-apps" \
+      "[ -f '$PC' ] && ! grep -qiE '^[[:space:]]*repo[[:space:]]*=.*kelleysd-apps' '$PC'"
+    assert "release tree: project.conf has no uncommented repo = line at all" \
+      "! grep -qE '^[[:space:]]*repo[[:space:]]*=' '$PC'"
+    ART_EXTRA="$( cd "$STRIPPED_TREE/tree" && find artifacts -type f 2>/dev/null \
+                  | grep -vxE 'artifacts/(README\.md|\.gitkeep)' )"
+    assert "release tree: artifacts/ holds only README.md and .gitkeep (extra: ${ART_EXTRA:-none})" \
+      "[ -z \"\$ART_EXTRA\" ]"
+    assert "release tree: artifacts/README.md still ships" \
+      "[ -f '$STRIPPED_TREE/tree/artifacts/README.md' ]"
   else
     assert "a stripped tree can be built with the real strip-harness-dev.sh" "false"
   fi

@@ -1,0 +1,19 @@
+{
+  "agents": {
+    "team-synthesizer": {
+      "department": "orchestration",
+      "description": "Merges multi-LLM outputs.",
+      "model": "opus",
+      "status": "active",
+      "file": "plugins/loom-orchestrator/agents/team-synthesizer.md"
+    },
+    "advisor": {
+      "department": "orchestration",
+      "description": "Second opinion.",
+      "model": "inherit",
+      "status": "active",
+      "file": ".claude/agents/advisor.md"
+    }
+  },
+  "total_agents": 2
+}

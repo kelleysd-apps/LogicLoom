@@ -1,0 +1,1 @@
+{"version":"1.0.0","policies":{"dangerous_commands":{"action":"block","patterns":[{"pattern":"git.*push","reason":"stricter, blocked"},{"pattern":"mkfs","reason":"y"}]},"git_operations":{"action":"require_approval","patterns":[{"pattern":"git.*push","reason":"asks"},{"pattern":"git.*merge","reason":"asks"}]}}}

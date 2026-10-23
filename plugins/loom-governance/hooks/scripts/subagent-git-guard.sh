@@ -124,6 +124,45 @@ if [ -z "$COMMAND" ] && [ -n "$AGENT_ID" ] && ! have_structured_parser; then
   deny "Cannot read the command for this subagent call: neither jq nor python3 is on PATH, so this hook is parsing its payload with grep and got no value. A subagent is denied rather than allowed on an unreadable payload, because mutating git is precisely what it may not run. Install jq or python3 (a session-time requirement in the adopt README) and retry."
 fi
 
+# The /update-loom engine runs its own git inside `sh update-loom.sh`, where this
+# string gate cannot see it (design §2.1). So for a subagent this is an ALLOWLIST,
+# not a list of banned modes: a Bash command that names the engine is DENIED
+# unless it (a) carries one of --status, --detect-base, --plan or --help, (b)
+# carries none of the engine's other modes and no --selftest-* (quoted or not),
+# and (c) carries neither --upstream-url nor --i-am-pointing-at-a-fork.
+#
+# Those four modes are "no-commit", NOT "read-only": --detect-base and --plan
+# fetch upstream into a local ref, and they may heal a crashed stage's leftovers.
+# They never commit and never touch the working tree's tracked files, which is the
+# line this guard holds. A subagent that only wants to READ the engine uses the
+# Read/Grep tools: any Bash command naming the engine with no allowed mode is
+# denied, so `grep x update-loom.sh` is refused on purpose.
+#
+# The engine is recognised by the token `update-loom.` followed by anything that
+# is neither a space nor a slash — so update-loom.sh, update-loom.s?, update-loom.*
+# and the bootstrap copy all name it, while update-loom-common.sh, the
+# tests/update-loom/ directory and test_update_loom.sh do not. The (b) list is
+# matched with NO boundary on the left so "--stage", '--finish' and \--undo are all
+# seen. Checked before the verdict lib so it holds on the fail-safe path too.
+# Residuals (a string gate, as with git above): a copied or renamed engine, eval,
+# a path held in a variable, or a mode name assembled from quoted pieces are not
+# seen. Documented in .docs/architecture/governance-threat-model.md.
+if [ -n "$AGENT_ID" ] \
+   && printf '%s' "$COMMAND" | grep -qE 'update-loom\.[^[:space:]/]*'; then
+  ul_reason=""
+  if ! printf '%s' "$COMMAND" | grep -qE '(^|[^A-Za-z0-9_-])--(status|detect-base|plan|help)([^A-Za-z0-9_-]|$)'; then
+    ul_reason="it carries none of --status, --detect-base, --plan or --help"
+  elif printf '%s' "$COMMAND" | grep -qE -- '--(set-base|bootstrap-copy|adapt-save|mark-unresolved|stage|abandon|finish|undo|selftest-)'; then
+    ul_reason="it carries a mode that builds, lands, reverts or probes the update"
+  elif printf '%s' "$COMMAND" | grep -qE -- '--(upstream-url|i-am-pointing-at-a-fork)'; then
+    ul_reason="it repoints the updater"
+  fi
+  if [ -n "$ul_reason" ]; then
+    AGENT_TYPE="$(json_get '.agent_type' || true)"
+    deny "The /update-loom engine is restricted for subagents to --status, --detect-base, --plan and --help (no-commit modes); ${ul_reason}. Subagent '${AGENT_TYPE:-unknown}': to read the engine use the Read/Grep tools, and return to the main agent, which runs the update with the user. Blocked: '${COMMAND}'"
+  fi
+fi
+
 # Decision via the shared verdict lib (the L2 "verdict function" seam — see
 # .docs/architecture/governance-threat-model.md). This hook is the Claude Code
 # reference ADAPTER: it parses the payload, calls the verdict function, and maps

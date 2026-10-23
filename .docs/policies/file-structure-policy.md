@@ -91,7 +91,7 @@ project-root/
 **The framework owns the repo root; product application code lives in a dedicated workspace.**
 
 This is the load-bearing boundary that the rest of this policy assumes. Keeping
-it clean is what lets `/update-framework` stay operational and the governance
+it clean is what lets the updaters (`/update-loom`, `/update-framework`) stay operational and the governance
 floor stay path-agnostic.
 
 ### Framework-owned (repo root)
@@ -183,10 +183,10 @@ its own runner.
 Skills belong to a plugin (Principle XVI). The harness itself ships none at
 the top level. A project-local `.claude/skills/<name>/` — including one
 converted from a plugin upstream stopped shipping, which carries a
-`converted-from:` marker — is project-owned and is never updated upstream.
+`converted-from:` marker — is project-owned and an update never overwrites it.
 `constitutional-check.sh` warns only about a `.claude/skills/` entry that
-lacks that marker; a converted one is expected and raises no warning. See
-`.docs/guides/MIGRATION_GUIDE.md` for the conversion this produces.
+lacks that marker; a converted one is expected and raises no warning. `/update-loom` offers this conversion as an improvement note when a plugin
+you hold has been retired.
 
 **Structure**:
 ```

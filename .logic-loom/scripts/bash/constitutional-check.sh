@@ -696,9 +696,8 @@ if [ ${#UNREACHABLE_AGENTS[@]} -gt 0 ]; then
 fi
 
 # Check skills live in plugins (Plugin-First Architecture v4.0) — WITH ONE
-# SANCTIONED EXCEPTION (v7.0.0): a skill CONVERTED from a retired plugin by
-# the release-migration registry's `convert` command (release-migrations.sh,
-# .docs/guides/MIGRATION_GUIDE.md) is project-owned by design and carries a
+# SANCTIONED EXCEPTION (v7.0.0): a skill CONVERTED from a retired plugin
+# by an earlier migration is project-owned by design and carries a
 # `converted-from:` marker in its first 20 lines. A `.claude/skills/*/SKILL.md`
 # WITHOUT that marker is still the violation this check exists to catch — a
 # harness skill belongs in plugins/*/skills/, full stop.

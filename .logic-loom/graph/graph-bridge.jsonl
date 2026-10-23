@@ -26,7 +26,6 @@
 {"type":"entity","name":".docs/governance/browser-mcp-setup.md","entityType":"note","observations":["Browser MCP Integration Setup Guide"]}
 {"type":"entity","name":".docs/governance/hybrid-architecture.md","entityType":"note","observations":["3-Layer Hybrid Governance Architecture"]}
 {"type":"entity","name":".docs/guides/FRAMEWORK_SYNC_GUIDE.md","entityType":"note","observations":["Framework Synchronization Guide"]}
-{"type":"entity","name":".docs/guides/MIGRATION_GUIDE.md","entityType":"note","observations":["Migration Guide"]}
 {"type":"entity","name":".docs/guides/adopt-smoke-test.md","entityType":"note","observations":["Adopt e2e smoke test — brief for a coding agent"]}
 {"type":"entity","name":".docs/guides/dev-main-template-split.md","entityType":"note","observations":["dev-main → sanitized `main`: release model + setup runbook"]}
 {"type":"entity","name":".docs/guides/git-push-guide.md","entityType":"note","observations":["Git Push Guide"]}
@@ -38,6 +37,7 @@
 {"type":"entity","name":".docs/policies/code-review-policy.md","entityType":"note","observations":["Code Review Policy"]}
 {"type":"entity","name":".docs/policies/deployment-policy.md","entityType":"note","observations":["Deployment Policy"]}
 {"type":"entity","name":".docs/policies/environment-promotion-policy.md","entityType":"note","observations":["Environment Promotion Policy"]}
+{"type":"entity","name":".docs/policies/escalation-policy.md","entityType":"note","observations":["Escalation Policy"]}
 {"type":"entity","name":".docs/policies/file-structure-policy.md","entityType":"note","observations":["File Structure & Organization Policy"]}
 {"type":"entity","name":".docs/policies/instruction-files-policy.md","entityType":"note","observations":["Instruction Files Policy (CLAUDE.md & AGENTS.md)"]}
 {"type":"entity","name":".docs/policies/project-amendments-policy.md","entityType":"note","observations":["Project Amendments — Doctrine and Rationale"]}
@@ -68,6 +68,14 @@
 {"type":"entity","name":"features/README.md","entityType":"note","observations":["`features/` — Vision / Swarm workflow pack"]}
 {"type":"entity","name":"features/code-knowledge-graph/exploration/graph-design.md","entityType":"code-path","observations":["graph-design.md"]}
 {"type":"entity","name":"features/code-knowledge-graph/exploration/graph-stack-decision.md","entityType":"code-path","observations":["graph-stack-decision.md"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/ORCA-HANDOFF.md","entityType":"note","observations":["Handoff — continue in Orca (written 2026-10-05)"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/bakeoff/BRIEF.md","entityType":"note","observations":["BRIEF.md"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/bakeoff/README.md","entityType":"note","observations":["Worker bake-off — 2026-10-04"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/design-v2.md","entityType":"note","observations":["Design v2: tiered workers, visible side sessions, and hook-delegated approval"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/design.md","entityType":"note","observations":["Design: shipping the escalation ladder, with a configurable (possibly non-Claude) worker"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/mods-proof/README.md","entityType":"note","observations":["Mods proof — 2026-10-04 (Claude Code 2.1.289)"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/personal-ladder-mode-clause.md","entityType":"note","observations":["personal-ladder-mode-clause.md"]}
+{"type":"entity","name":"features/escalation-advisor/exploration/side-sessions-v3-handoff.md","entityType":"note","observations":["Side sessions v3: un-cancelling them with the desktop app's native session tool"]}
 {"type":"entity","name":"features/escalation-advisor/vision.md","entityType":"note","observations":["Vision: Universal Advisor + Escalation System"]}
 {"type":"entity","name":"features/harness-product-boundary/exploration/cosmos-cross-reference.md","entityType":"note","observations":["Cross-reference — exploration findings vs. the Cosmos production codebase"]}
 {"type":"entity","name":"features/harness-product-boundary/exploration/harness-product-boundary.md","entityType":"note","observations":["Exploration — harness↔product boundary"]}
@@ -96,16 +104,17 @@
 {"type":"entity","name":"plugins/loom-maintenance/commands/initialize-project.md","entityType":"code-path","observations":["initialize-project.md"]}
 {"type":"entity","name":"plugins/loom-maintenance/commands/scaffold-environments.md","entityType":"code-path","observations":["scaffold-environments.md"]}
 {"type":"entity","name":"plugins/loom-maintenance/commands/update-framework.md","entityType":"code-path","observations":["update-framework.md"]}
+{"type":"entity","name":"plugins/loom-maintenance/commands/update-loom.md","entityType":"code-path","observations":["update-loom.md"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/extract-proposals.sh","entityType":"code-path","observations":["extract-proposals.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/json-valid.sh","entityType":"code-path","observations":["json-valid.sh"]}
-{"type":"entity","name":"plugins/loom-maintenance/scripts/record-update-writes.sh","entityType":"code-path","observations":["record-update-writes.sh"]}
-{"type":"entity","name":"plugins/loom-maintenance/scripts/release-migrations.sh","entityType":"code-path","observations":["release-migrations.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/security-invariants.sh","entityType":"code-path","observations":["security-invariants.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/update-loom-common.sh","entityType":"code-path","observations":["update-loom-common.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/update-loom.sh","entityType":"code-path","observations":["update-loom.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/scripts/updates-lint.sh","entityType":"code-path","observations":["updates-lint.sh"]}
 {"type":"entity","name":"plugins/loom-maintenance/skills/environment-scaffolding/SKILL.md","entityType":"code-path","observations":["SKILL.md"]}
 {"type":"entity","name":"plugins/loom-maintenance/skills/framework-updater/SKILL.md","entityType":"code-path","observations":["SKILL.md"]}
+{"type":"entity","name":"plugins/loom-maintenance/skills/update-loom/SKILL.md","entityType":"code-path","observations":["SKILL.md"]}
+{"type":"entity","name":"plugins/loom-maintenance/updates/BUNDLE.sha256","entityType":"code-path","observations":["BUNDLE.sha256"]}
 {"type":"entity","name":"plugins/loom-memory/config/memory.conf","entityType":"code-path","observations":["memory.conf"]}
 {"type":"entity","name":"plugins/loom-memory/lib/bm25-search.sh","entityType":"code-path","observations":["bm25-search.sh"]}
 {"type":"entity","name":"plugins/loom-memory/lib/keyword-backend.sh","entityType":"code-path","observations":["keyword-backend.sh"]}
@@ -129,8 +138,10 @@
 {"type":"entity","name":"tests/contract/test_adopt_applier.sh","entityType":"code-path","observations":["test_adopt_applier.sh"]}
 {"type":"entity","name":"tests/contract/test_adopt_payload_manifest.sh","entityType":"code-path","observations":["test_adopt_payload_manifest.sh"]}
 {"type":"entity","name":"tests/contract/test_bash32_floor.sh","entityType":"code-path","observations":["test_bash32_floor.sh"]}
+{"type":"entity","name":"tests/contract/test_disposition_tandem.sh","entityType":"code-path","observations":["test_disposition_tandem.sh"]}
 {"type":"entity","name":"tests/contract/test_environment_scaffolding.sh","entityType":"code-path","observations":["test_environment_scaffolding.sh"]}
 {"type":"entity","name":"tests/contract/test_freeze_scope.sh","entityType":"code-path","observations":["test_freeze_scope.sh"]}
+{"type":"entity","name":"tests/contract/test_gate_policy.sh","entityType":"code-path","observations":["test_gate_policy.sh"]}
 {"type":"entity","name":"tests/contract/test_git_adapter.sh","entityType":"code-path","observations":["test_git_adapter.sh"]}
 {"type":"entity","name":"tests/contract/test_governance_verdicts.sh","entityType":"code-path","observations":["test_governance_verdicts.sh"]}
 {"type":"entity","name":"tests/contract/test_graph_bridge.sh","entityType":"code-path","observations":["test_graph_bridge.sh"]}
@@ -138,13 +149,13 @@
 {"type":"entity","name":"tests/contract/test_model_agnostic.sh","entityType":"code-path","observations":["test_model_agnostic.sh"]}
 {"type":"entity","name":"tests/contract/test_plugin_command_bridge.sh","entityType":"code-path","observations":["test_plugin_command_bridge.sh"]}
 {"type":"entity","name":"tests/contract/test_promotion_lifecycle.sh","entityType":"code-path","observations":["test_promotion_lifecycle.sh"]}
-{"type":"entity","name":"tests/contract/test_release_migrations.sh","entityType":"code-path","observations":["test_release_migrations.sh"]}
 {"type":"entity","name":"tests/contract/test_shipped_gates_vs_strip.sh","entityType":"code-path","observations":["test_shipped_gates_vs_strip.sh"]}
+{"type":"entity","name":"tests/contract/test_shipped_skill_commands.sh","entityType":"code-path","observations":["test_shipped_skill_commands.sh"]}
 {"type":"entity","name":"tests/contract/test_spec006_integration.sh","entityType":"code-path","observations":["test_spec006_integration.sh"]}
 {"type":"entity","name":"tests/contract/test_suite_registration.sh","entityType":"code-path","observations":["test_suite_registration.sh"]}
-{"type":"entity","name":"tests/contract/test_update_framework_ownership.sh","entityType":"code-path","observations":["test_update_framework_ownership.sh"]}
 {"type":"entity","name":"tests/contract/test_update_from_6x.sh","entityType":"code-path","observations":["test_update_from_6x.sh"]}
 {"type":"entity","name":"tests/contract/test_update_loom.sh","entityType":"code-path","observations":["test_update_loom.sh"]}
+{"type":"entity","name":"tests/contract/test_update_notes.sh","entityType":"code-path","observations":["test_update_notes.sh"]}
 {"type":"entity","name":"tests/fixtures/update-from-6x/v7-machinery-paths.txt","entityType":"code-path","observations":["v7-machinery-paths.txt"]}
 {"type":"entity","name":"tests/lib/tree-provenance.sh","entityType":"code-path","observations":["tree-provenance.sh"]}
 {"type":"entity","name":"tests/run_all_tests.sh","entityType":"code-path","observations":["run_all_tests.sh"]}
@@ -175,14 +186,8 @@
 {"type":"relation","from":".docs/design/claude-md-split.md","to":"packaging/adopt/payload/rules/logicloom-governance.md","relationType":"mentions"}
 {"type":"relation","from":".docs/design/claude-md-split.md","to":"tests/contract/test_adopt_payload_manifest.sh","relationType":"mentions"}
 {"type":"relation","from":".docs/guides/FRAMEWORK_SYNC_GUIDE.md","to":"plugins/loom-maintenance/skills/framework-updater/SKILL.md","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"packaging/adopt/lib/apply.js","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"plugins/loom-maintenance/commands/update-framework.md","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"plugins/loom-maintenance/scripts/extract-proposals.sh","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"plugins/loom-maintenance/scripts/record-update-writes.sh","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"plugins/loom-maintenance/scripts/release-migrations.sh","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"plugins/loom-maintenance/skills/framework-updater/SKILL.md","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"tests/contract/test_release_migrations.sh","relationType":"mentions"}
-{"type":"relation","from":".docs/guides/MIGRATION_GUIDE.md","to":"tests/contract/test_update_framework_ownership.sh","relationType":"mentions"}
+{"type":"relation","from":".docs/guides/FRAMEWORK_SYNC_GUIDE.md","to":"plugins/loom-maintenance/skills/update-loom/SKILL.md","relationType":"mentions"}
+{"type":"relation","from":".docs/guides/FRAMEWORK_SYNC_GUIDE.md","to":"plugins/loom-maintenance/updates/BUNDLE.sha256","relationType":"mentions"}
 {"type":"relation","from":".docs/guides/git-push-guide.md","to":".docs/guides/unified-specification-guide.md","relationType":"links-to"}
 {"type":"relation","from":".docs/guides/git-push-guide.md","to":".logic-loom/memory/constitution.md","relationType":"links-to"}
 {"type":"relation","from":".docs/guides/release-loop-methodology.md","to":"plugins/loom-maintenance/commands/initialize-project.md","relationType":"mentions"}
@@ -196,6 +201,8 @@
 {"type":"relation","from":".docs/policies/environment-promotion-policy.md","to":"plugins/loom-maintenance/commands/scaffold-environments.md","relationType":"mentions"}
 {"type":"relation","from":".docs/policies/environment-promotion-policy.md","to":"tests/contract/test_environment_scaffolding.sh","relationType":"mentions"}
 {"type":"relation","from":".docs/policies/environment-promotion-policy.md","to":"tests/contract/test_promotion_lifecycle.sh","relationType":"mentions"}
+{"type":"relation","from":".docs/policies/escalation-policy.md","to":"tests/contract/test_disposition_tandem.sh","relationType":"mentions"}
+{"type":"relation","from":".docs/policies/escalation-policy.md","to":"tests/contract/test_model_agnostic.sh","relationType":"mentions"}
 {"type":"relation","from":".docs/policies/file-structure-policy.md","to":"artifacts/backlog-dashboard.html","relationType":"mentions"}
 {"type":"relation","from":".docs/policies/file-structure-policy.md","to":"tests/run_all_tests.sh","relationType":"mentions"}
 {"type":"relation","from":".docs/policies/shell-idiom-policy.md","to":"plugins/loom-maintenance/scripts/extract-proposals.sh","relationType":"mentions"}
@@ -219,6 +226,7 @@
 {"type":"relation","from":".docs/reviews/adopt-smoke-test-findings.md","to":"packaging/adopt/package.json","relationType":"mentions"}
 {"type":"relation","from":"AGENTS.md","to":"plugins/MANIFEST-SCHEMA.md","relationType":"mentions"}
 {"type":"relation","from":"AGENTS.md","to":"plugins/loom-governance/agents/constitutional-governance-agent.md","relationType":"mentions"}
+{"type":"relation","from":"CLAUDE.md","to":"plugins/CONTRIBUTING.md","relationType":"mentions"}
 {"type":"relation","from":"CLAUDE.md","to":"plugins/MANIFEST-SCHEMA.md","relationType":"mentions"}
 {"type":"relation","from":"CLAUDE.md","to":"tests/contract/test_bash32_floor.sh","relationType":"mentions"}
 {"type":"relation","from":"README.md","to":".docs/policies/environment-promotion-policy.md","relationType":"links-to"}
@@ -233,9 +241,18 @@
 {"type":"relation","from":"README.md","to":"packaging/adopt/AGENT-INSTALL.md","relationType":"mentions"}
 {"type":"relation","from":"START_HERE.md","to":".docs/policies/environment-promotion-policy.md","relationType":"links-to"}
 {"type":"relation","from":"START_HERE.md","to":"packaging/adopt/AGENT-INSTALL.md","relationType":"mentions"}
+{"type":"relation","from":"START_HERE.md","to":"plugins/loom-maintenance/updates/BUNDLE.sha256","relationType":"mentions"}
 {"type":"relation","from":"VISION.md","to":"features/code-knowledge-graph/exploration/graph-stack-decision.md","relationType":"mentions"}
 {"type":"relation","from":"VISION.md","to":"plugins/loom-maintenance/scripts/extract-proposals.sh","relationType":"mentions"}
 {"type":"relation","from":"VISION.md","to":"wikilink.md","relationType":"links-to"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design-v2.md","to":"plugins/loom-governance/hooks/scripts/git-safety-gate.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design-v2.md","to":"tests/contract/test_disposition_tandem.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design-v2.md","to":"tests/contract/test_gate_policy.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design.md","to":"plugins/loom-orchestrator/skills/cross-check/SKILL.md","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design.md","to":"tests/contract/test_disposition_tandem.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/design.md","to":"tests/contract/test_shipped_skill_commands.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/side-sessions-v3-handoff.md","to":"plugins/loom-governance/hooks/scripts/subagent-git-guard.sh","relationType":"mentions"}
+{"type":"relation","from":"features/escalation-advisor/exploration/side-sessions-v3-handoff.md","to":"tests/contract/test_disposition_tandem.sh","relationType":"mentions"}
 {"type":"relation","from":"features/harness-product-boundary/exploration/cosmos-cross-reference.md","to":"features/harness-product-boundary/exploration/harness-product-boundary.md","relationType":"links-to"}
 {"type":"relation","from":"features/harness-product-boundary/exploration/cosmos-cross-reference.md","to":"tests/run_all_tests.sh","relationType":"mentions"}
 {"type":"relation","from":"features/harness-product-boundary/exploration/harness-product-boundary.md","to":".docs/reviews/LOGICLOOM_ISSUE_harness-product-boundary.md","relationType":"links-to"}
@@ -251,20 +268,22 @@
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":":space:.md","relationType":"links-to"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"features/.gitkeep","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/commands/update-framework.md","relationType":"mentions"}
+{"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/commands/update-loom.md","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/extract-proposals.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/json-valid.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/record-update-writes.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/release-migrations.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/security-invariants.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/update-loom-common.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/update-loom.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/scripts/updates-lint.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/skills/framework-updater/SKILL.md","relationType":"mentions"}
+{"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/skills/update-loom/SKILL.md","relationType":"mentions"}
+{"type":"relation","from":"features/update-loom/exploration/design.md","to":"plugins/loom-maintenance/updates/BUNDLE.sha256","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"specs/.gitkeep","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_release_migrations.sh","relationType":"mentions"}
+{"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_bash32_floor.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_suite_registration.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_update_from_6x.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_update_loom.sh","relationType":"mentions"}
+{"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/contract/test_update_notes.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/fixtures/update-from-6x/v7-machinery-paths.txt","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/lib/tree-provenance.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/design.md","to":"tests/run_all_tests.sh","relationType":"mentions"}
@@ -277,16 +296,12 @@
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/.claude-plugin/plugin.json","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/commands/update-framework.md","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/scripts/extract-proposals.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/scripts/record-update-writes.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/scripts/release-migrations.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-maintenance/skills/framework-updater/SKILL.md","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-memory/lib/keyword-backend.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"plugins/loom-orchestrator/skills/cross-check/SKILL.md","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_adopt_applier.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_keyword_backend_scoring.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_plugin_command_bridge.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_release_migrations.sh","relationType":"mentions"}
-{"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_update_framework_ownership.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/contract/test_update_from_6x.sh","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/fixtures/update-from-6x/v7-machinery-paths.txt","relationType":"mentions"}
 {"type":"relation","from":"features/update-loom/exploration/study-logicloom.md","to":"tests/lib/tree-provenance.sh","relationType":"mentions"}

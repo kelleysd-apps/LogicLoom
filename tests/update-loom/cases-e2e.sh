@@ -66,7 +66,7 @@ FOLLOW=fixture-doc-followup
 LADDER=amendments-ladder-plus-three
 NOTES=plugins/loom-maintenance/updates/7.0.0
 ALLNOTES="$LADDER $GUIDE $FOLLOW $HOOKS $SETASK"
-KORI_BEFORE=$UL_T_ROOT/tests/fixtures/release-migrations/kori-amendments-ladder.before
+KORI_BEFORE=$UL_T_ROOT/tests/update-loom/fixtures/kori/kori-amendments-ladder.before
 BD=$(ul_t_tmp)
 
 # decisions: the default set, then per-key overrides (a later line replaces the

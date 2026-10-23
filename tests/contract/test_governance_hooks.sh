@@ -82,6 +82,87 @@ SUB_NONGIT_DECISION="$(printf '%s' "$SUB_NONGIT_JSON" | bash "$GUARD" | decision
 assert "subagent non-git command -> allow (got '${SUB_NONGIT_DECISION}')" "[ '${SUB_NONGIT_DECISION}' = 'allow' ]"
 
 echo ""
+echo "--- subagent-git-guard: update-loom engine allowlist (subagent) ---"
+
+# The /update-loom engine writes the tree and makes a commit, and runs its own git
+# where this string gate cannot see it. A subagent that names the engine in a Bash
+# command is therefore DENIED unless the command carries one of the no-commit modes
+# (--status, --detect-base, --plan, --help) and none of the other modes, any
+# --selftest-*, --upstream-url or --i-am-pointing-at-a-fork. (No-commit, not
+# read-only: those modes fetch into a local ref and may heal a crashed stage's
+# leftovers.) A subagent that only wants to READ the engine uses Read/Grep.
+# The main agent is gated by the skill's own approval flow, not this guard.
+#
+# Payloads are built with jq/python3 so quotes and backslashes in the command
+# survive intact; with neither on PATH this block is skipped (the hook itself
+# fails closed there, see LOOM-0044 below).
+ul_json() { # command [agent|main]
+  if command -v jq >/dev/null 2>&1; then
+    if [ "${2:-agent}" = main ]; then
+      jq -cn --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}'
+    else
+      jq -cn --arg c "$1" '{tool_name:"Bash",agent_id:"a8e123",agent_type:"general-purpose",tool_input:{command:$c}}'
+    fi
+  else
+    python3 -c 'import json,sys
+c=sys.argv[1]; m=sys.argv[2]=="main"
+d={"tool_name":"Bash","tool_input":{"command":c}}
+if not m: d["agent_id"]="a8e123"; d["agent_type"]="general-purpose"
+print(json.dumps(d))' "$1" "${2:-agent}"
+  fi
+}
+ul_dec() { ul_json "$1" "${2:-agent}" | bash "$GUARD" | decision; }
+ul_deny() { # label command
+  local D; D="$(ul_dec "$2")"
+  assert "subagent update-loom: $1 -> deny (got '$D')" "[ '$D' = 'deny' ]"
+}
+ul_pass() { # label command
+  local D; D="$(ul_dec "$2")"
+  assert "subagent update-loom: $1 -> not denied by the update-loom rule (got '$D')" "[ '$D' != 'deny' ]"
+}
+UL="sh plugins/loom-maintenance/scripts/update-loom.sh"
+if command -v jq >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
+  # Every mutating mode, plain.
+  for mode in "--stage x" "--finish" "--undo" "--abandon" "--set-base" "--adapt-save a b c" "--mark-unresolved a b"; do
+    ul_deny "$mode" "$UL $mode"
+  done
+  # Spellings that a naive word match misses.
+  ul_deny 'quoted "--stage"'            "$UL \"--stage\""
+  ul_deny "quoted '--finish'"           "$UL '--finish'"
+  ul_deny 'backslash \--undo'           "$UL \\--undo"
+  ul_deny 'glob update-loom.s? --stage' "sh plugins/loom-maintenance/scripts/update-loom.s? --stage"
+  ul_deny 'glob update-loom.* --stage'  "sh plugins/loom-maintenance/scripts/update-loom.* --stage"
+  ul_deny '--bootstrap-copy'            "$UL --bootstrap-copy"
+  ul_deny '--selftest-write-path'       "$UL --selftest-write-path . x /tmp/y 100644"
+  ul_deny 'quoted --selftest-lock'      "$UL \"--selftest-lock\" 5"
+  # An allowed mode does not launder a mutating one, or a repointed upstream.
+  ul_deny '--plan --stage'              "$UL --plan --stage x"
+  ul_deny '--status then --finish'      "$UL --status && $UL --finish"
+  ul_deny '--plan with --upstream-url'  "$UL --plan --upstream-url u --i-am-pointing-at-a-fork"
+  ul_deny '--plan with --upstream-url alone' "$UL --upstream-url u --plan"
+  # Naming the engine with no allowed mode at all: read it with Read/Grep instead.
+  ul_deny 'grep of the engine'          "grep -n x plugins/loom-maintenance/scripts/update-loom.sh"
+  ul_deny 'bare engine'                 "$UL"
+  ul_deny 'the bootstrap copy'          "sh .git/loom/bootstrap/update-loom.sh --stage x"
+
+  # The no-commit modes stay open.
+  ul_pass '--status'       "$UL --status"
+  ul_pass '--plan'         "$UL --plan"
+  ul_pass '--detect-base'  "$UL --detect-base"
+  ul_pass '--help'         "$UL --help"
+  ul_pass 'quoted "--status"' "$UL \"--status\""
+  # Things that merely look like the engine's name are not the engine.
+  ul_pass 'the contract test'   "sh tests/contract/test_update_loom.sh"
+  ul_pass 'the e2e cases'       "sh tests/update-loom/cases-e2e.sh"
+  ul_pass 'the common library'  "cat plugins/loom-maintenance/scripts/update-loom-common.sh"
+  # The main agent is gated by the skill's approval flow, not by this rule.
+  D="$(ul_dec "$UL --stage x" main)"
+  assert "main-agent update-loom.sh --stage x -> not denied by the guard (got '$D')" "[ '$D' != 'deny' ]"
+else
+  echo "  SKIP: update-loom allowlist cases need jq or python3 to build the payloads"
+fi
+
+echo ""
 echo "--- subagent-git-guard: main agent (no agent_id) ---"
 
 # Main agent (no agent_id) running git push -> guard ALLOWS (defers to git-safety-gate).

@@ -1,0 +1,1 @@
+.claude/policies/tool-restrictions.json	pattern@git_operations	git.*push

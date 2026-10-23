@@ -2,7 +2,7 @@
 # Contract Test: v7.0.0 arrives through an OLD (v6.6.2) /update-framework
 #
 # THE CLAIM UNDER TEST (the maintainer's condition for accepting the renamed
-# release-migration files, per the v7 design doc §14 and the compat-package
+# update machinery files, per the v7 design doc §14 and the compat-package
 # brief): a 6.x customer never gets THIS tree's copy of extract-proposals.sh,
 # framework-updater/SKILL.md or update-framework.md — they run the versions
 # npm/git already gave them at v6.6.2. So the only honest way to prove "older
@@ -43,16 +43,9 @@
 #      real `extract_proposals()` function. Assert every v7-machinery file in
 #      tests/fixtures/update-from-6x/v7-machinery-paths.txt is offered as
 #      clean-add/clean-apply — never missing, never silently dropped.
-#   5. In the template fixture, simulate accepting those proposals and run the
-#      FIXTURE'S OWN, just-accepted `release-migrations.sh scan` (not this
-#      tree's copy pointed at the fixture with --root) once, to show the new
-#      tool actually runs on what a moment ago was a 6.x tree — with the
-#      sibling files the customer actually has. This is what caught the
-#      extract-proposals.sh row: release-migrations.sh sources
-#      "$SCRIPT_DIR/extract-proposals.sh" and calls detect_adopt_mode, which
-#      the v6.6.2 extractor does not define; a customer who accepted the scan
-#      but not the extractor got `detect_adopt_mode: command not found` on
-#      stderr and silently lost ADOPTED detection.
+#   5. In the template fixture, simulate accepting those proposals and check
+#      the accepted extractor is the new one (it defines detect_adopt_mode),
+#      so a customer who accepts the set ends up with a coherent tree.
 #
 # A CONTROL CASE (§B, run first) proves the check itself is not vacuous: pointed
 # at an upstream with NO changes, the same checker must report every path
@@ -103,7 +96,6 @@ if REAL_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)"; th
 fi
 FIXTURES_DIR="$REAL_ROOT/tests/fixtures/update-from-6x"
 MACHINERY_LIST="$FIXTURES_DIR/v7-machinery-paths.txt"
-NEW_SCAN="$REAL_ROOT/plugins/loom-maintenance/scripts/release-migrations.sh"
 STRIP_SCRIPT="$REAL_ROOT/.logic-loom/scripts/bash/strip-harness-dev.sh"
 SANITIZE_SCRIPT="$REAL_ROOT/.logic-loom/scripts/bash/sanitize-for-template.sh"
 SCRUB_SCRIPT="$REAL_ROOT/.logic-loom/scripts/bash/history-scrub.sh"
@@ -131,10 +123,9 @@ if [ "$TREE_KIND" = "sanitized" ]; then
 fi
 
 assert "the machinery-paths fixture exists" "[ -f \"\$MACHINERY_LIST\" ]"
-assert "the new release-migrations.sh scan script exists in this tree" "[ -f \"\$NEW_SCAN\" ]"
 assert "the release strip pipeline exists in this tree (sanitize, strip, scrub)" \
   "[ -f \"\$SANITIZE_SCRIPT\" ] && [ -f \"\$STRIP_SCRIPT\" ] && [ -f \"\$SCRUB_SCRIPT\" ]"
-if [ ! -f "$MACHINERY_LIST" ] || [ ! -f "$NEW_SCAN" ] \
+if [ ! -f "$MACHINERY_LIST" ] \
    || [ ! -f "$SANITIZE_SCRIPT" ] || [ ! -f "$STRIP_SCRIPT" ] || [ ! -f "$SCRUB_SCRIPT" ]; then
   echo ""
   echo "Results: $PASS/$TOTAL passed, $FAIL failed, $SKIP skipped"
@@ -438,8 +429,8 @@ assert "template: the fixture's own (v6.6.2) extract-proposals.sh exits 0" "[ \"
 assert_machinery "template clone" "$TEMPLATE_JSON" "yes"
 echo ""
 
-# ══ §D — accept the proposals, then run the FIXTURE'S OWN new scan ═════════
-echo "── §D: simulate acceptance, then run the fixture's own accepted scan on the (former) 6.x tree ──"
+# ══ §D — accept the proposals, then check the accepted extractor ════════════
+echo "── §D: simulate acceptance, then check what the (former) 6.x tree now holds ──"
 if [ "$TEMPLATE_RC" = 0 ]; then
   while IFS="$(printf '\t')" read -r mpath mexpect; do
     case "$mpath" in ''|'#'*) continue ;; esac
@@ -449,31 +440,10 @@ if [ "$TEMPLATE_RC" = 0 ]; then
   git_quiet "$TEMPLATE" add -A
   git_quiet "$TEMPLATE" commit -m "simulate accepting the v7-machinery clean-add/clean-apply proposals"
 
-  FIXTURE_SCAN="$TEMPLATE/plugins/loom-maintenance/scripts/release-migrations.sh"
   FIXTURE_EP="$TEMPLATE/plugins/loom-maintenance/scripts/extract-proposals.sh"
-  assert "accepted: the fixture now holds its own release-migrations.sh" "[ -f \"\$FIXTURE_SCAN\" ]"
-  # release-migrations.sh sources "$SCRIPT_DIR/extract-proposals.sh" — its
-  # SIBLING, i.e. whatever copy the customer has — and calls detect_adopt_mode.
-  # If the accepted set did not include the new extractor, the customer's scan
-  # runs against the v6.6.2 one and that call is `command not found`.
   FIXTURE_EP_COUNT="$(grep -c 'detect_adopt_mode' "$FIXTURE_EP" 2>/dev/null || true)"
   FIXTURE_EP_COUNT="${FIXTURE_EP_COUNT:-0}"
-  assert "accepted: the fixture's sibling extract-proposals.sh now defines detect_adopt_mode" "[ \"\$FIXTURE_EP_COUNT\" -gt 0 ]"
-
-  SCAN_OUT="$TMP/new-scan.out"; SCAN_ERR="$TMP/new-scan.err"
-  # The FIXTURE's copy, from the fixture, with no --root: exactly the command a
-  # customer runs, against exactly the sibling files a customer has.
-  ( cd "$TEMPLATE" && bash plugins/loom-maintenance/scripts/release-migrations.sh scan ) > "$SCAN_OUT" 2> "$SCAN_ERR"
-  SCAN_RC=$?
-  assert "new scan: exits 0 on the now-updated former-6.x tree" "[ \"\$SCAN_RC\" = 0 ]"
-  assert "new scan: parsed the upstream registry" "grep -q '^registry: upstream' \"\$SCAN_OUT\""
-  assert "new scan: printed a summary line (ran to completion)" "grep -q '^Summary:' \"\$SCAN_OUT\""
-  assert "new scan: no 'command not found' — every function the accepted scan calls arrived with it" \
-    "! grep -q 'command not found' \"\$SCAN_ERR\""
-  assert "new scan: no fatal/not-found noise on stderr" "! grep -qiE 'not found|fatal|traceback' \"\$SCAN_ERR\""
-  if [ -s "$SCAN_ERR" ]; then
-    echo "  (scan stderr was:)"; sed 's/^/    /' "$SCAN_ERR" | head -10
-  fi
+  assert "accepted: the fixture's extract-proposals.sh now defines detect_adopt_mode" "[ \"\$FIXTURE_EP_COUNT\" -gt 0 ]"
 else
   skip_note "§D: template extraction (§C) did not exit 0 — nothing to accept"
 fi

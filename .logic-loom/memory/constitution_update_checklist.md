@@ -92,7 +92,7 @@ marker, or enforcement claim may change:
 - [ ] State the conflict resolution direction: conflicts resolve **toward the
       floor**, never away from it
 - [ ] If the mechanism uses a new file, ship a **template** rather than the file
-      itself, so `/update-framework` has no upstream counterpart to conflict
+      itself, so an update has no upstream counterpart to conflict
       against a fork's copy
 - [ ] MINOR version bump (mechanism added, principles untouched); PATCH only for
       wording/typo fixes

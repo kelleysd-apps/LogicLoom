@@ -5,17 +5,32 @@ safely, with one method and no chance of committing to the wrong repo.
 
 ## How updates work — read this first
 
-**`/update-framework` is the single method.** It is **fetch-only**,
-**proposal-based**, **additive-only**, and **never merges**. Run it from inside
-Claude Code:
+**`/update-loom` is the updater.** Run it from inside Claude Code:
 
 ```
-/update-framework
-/update-framework --check-only
+/update-loom
+/update-loom undo
 ```
 
-It shows you what *upstream* added since your last sync and lets you adopt each
-change independently. The procedure of record is the `framework-updater` skill
+It shows a short list of **named improvements**, each with one plain sentence on
+what it does for you. Each improvement is a note
+(`plugins/loom-maintenance/updates/<release>/<id>.md`) with an executable check,
+so it is offered only where it applies and counted done only when the check
+passes. Files you never changed take the new version. Files you changed are
+adapted around your edits by a read-only agent, and you see the result before
+anything lands. The whole update is **one commit on your current branch**;
+`/update-loom undo` reverses it. It never pushes. The procedure of record is the
+`update-loom` skill (`plugins/loom-maintenance/skills/update-loom/SKILL.md`).
+
+**On a 6.x copy, `/update-framework` is what you have.** It is **fetch-only**,
+**proposal-based**, **additive-only**, and **never merges**. The `/update-framework`
+a 6.x copy already has is the old one: it has no handover step and does not know
+about `/update-loom`. Run it once and accept what it offers, at least every path
+listed in `plugins/loom-maintenance/updates/BUNDLE.sha256`; declining the rest
+loses nothing, because it all comes through `/update-loom`. Then run
+`/update-loom`. Once a copy carries the 7.0.0 `/update-framework`, its first step
+asks whether the new updater has arrived and, if it has, hands over to
+`/update-loom`. Its procedure of record is the `framework-updater` skill
 (`plugins/loom-maintenance/skills/framework-updater/SKILL.md`).
 
 ### Safety invariants (why it can't misfire)
@@ -33,21 +48,21 @@ change independently. The procedure of record is the `framework-updater` skill
    produces merge conflicts.
 4. **One source of truth for the URL.** See below — never derived from `origin`.
 
-## Release migrations
+## Retired plugins and other one-off changes
 
-Since v7.0.0, `/update-framework` also evaluates a **release-migration
-registry** against your tree at Step 3b — retired plugins you still hold,
-paths upstream moved, and text-content checks a file diff cannot express on
-its own — and offers one of REMOVE / ADOPT-REPLACEMENT / CONVERT-TO-LOCAL /
-KEEP-AS-IS / MOVE / PROPOSE per item, never an automatic change. Every run
-that has at least one standing decision briefs you on it, whether or not
-anything new is pending. In an adopted install, this is also where
-`record-update-writes.sh` runs after an update, so later releases can reach
-the files this tool wrote for you. Full contract: `.docs/guides/MIGRATION_GUIDE.md`.
+Plugins LogicLoom has retired (renamed, folded into a domain brief, replaced by a
+native Claude Code feature, or removed) are listed by name in
+`.logic-loom/config/retired-plugins.txt`. `/update-loom` offers the removal as an
+ordinary improvement note, with a check that looks for the plugin in your copy,
+and you can remove it, keep it as your own, or skip it. A change that no file
+diff can express (a text edit inside a file you own, a path that moved) ships the
+same way: as a note with a check.
 
 ## Where the upstream URL comes from
 
-Resolution precedence (in `extract-proposals.sh`):
+Resolution precedence (in `extract-proposals.sh`, the 6.x updater; `/update-loom`
+reads the committed config file and takes a different upstream only with an
+explicit fork flag after you confirm the URL):
 
 1. `LOOM_UPSTREAM_URL` environment variable (per-run override), then
 2. `.logic-loom/config/framework-upstream.conf` (`LOOM_UPSTREAM_URL`, else
@@ -61,15 +76,19 @@ A custom fork can override per run: `export LOOM_UPSTREAM_URL=https://…/your-f
 ## Fresh template instance (Use this template / fork)
 
 A project created from the public template already ships a correct
-`.sdd-sync-ref` and `framework-upstream.conf` — just run `/update-framework`. The
-first run on a freshly-cut template usually shows little or nothing (you're
-current); later releases show their deltas. If `.sdd-sync-ref` is missing (e.g. a
-fork deleted it), the first run sets the baseline to the current upstream HEAD,
+`.sdd-sync-ref` and `framework-upstream.conf` — just run `/update-loom` (or
+`/update-framework` on a 6.x copy). The first run on a freshly-cut template
+usually shows little or nothing (you're current); later releases show their
+deltas. If `.sdd-sync-ref` is missing (e.g. a fork deleted it), the old
+`/update-framework` sets the baseline to the current upstream HEAD,
 adopts nothing, and tells you to re-run later.
 
 ## Troubleshooting
 
-- **"`.sdd-sync-ref` is NOT reachable from upstream main" / broken sync baseline.**
+- **Update stops at the start: `.sdd-sync-ref` missing, or "NOT reachable from upstream main".**
+  Step-by-step repairs for the missing file, the `c6092b0` tag clones and the
+  v6.3.1 / v6.4.0 clones are in `KNOWN_ISSUES.md`; `npx logicloom@7 update-bootstrap`
+  (ships with 7.0.0) is the shortcut. Background:
   An upstream release PR was squash- or rebase-merged, breaking the single-parent
   chain the sync baseline depends on. This shipped in **v6.3.1** and **v6.4.0**;
   see `KNOWN_ISSUES.md`.

@@ -44,7 +44,7 @@
 #                           names no check
 #   check-none-safety       safety: true with check: none
 #   requires-unknown / requires-later / requires-cycle / requires-safety
-#   relaxes-safety / relaxes-format / relaxes-path
+#   relaxes-format / relaxes-path   (relaxes: is allowed on a safety note too)
 #   may-drop-headings    only when some touches row ends in .md
 #   check-body-git / -net / -eval / -rm / -source / -redirect / -vacuous
 #   id-marker         a maintainer identity string in a note or check
@@ -55,7 +55,9 @@
 #
 # The frontmatter forms the rules read:
 #   relaxes:        one entry per item, written  path :: list :: entry  (the form this
-#                   linter documents; a TAB between the three fields is accepted too)
+#                   linter documents; a TAB between the three fields is accepted too).
+#                   Allowed on a safety note as well as a non-safety one: the customer
+#                   sees each relaxed entry verbatim and answers Take it / Stop the update.
 #   removes:        list of paths that must be absent once the note applies
 #   pattern:        a grep -E expression naming the defect lines
 #   may-drop-headings:  list of headings an adaptation may remove from a prose file
@@ -611,33 +613,29 @@ EOF
 
   # rule 9: relaxes
   if [ -n "$L_relaxes" ]; then
-    if [ "$ln_safety" = true ]; then
-      problem "$n_relnote" "relaxes-safety: a safety note may not relax anything"
-    else
-      while IFS= read -r ln_rx; do
-        [ -n "$ln_rx" ] || continue
-        ln_ok=$(printf '%s\n' "$ln_rx" | awk -v tb="$tab" '
-          {
-            s = $0
-            gsub(/ :: /, tb, s)
-            n = split(s, f, tb)
-            ok = (n == 3)
-            for (i = 1; i <= n; i++) { v = f[i]; gsub(/^[ \t]+|[ \t]+$/, "", v); if (v == "") { ok = 0 } }
-            if (ok) { v = f[1]; gsub(/^[ \t]+|[ \t]+$/, "", v); print "ok " v } else { print "bad" }
-          }')
-        case $ln_ok in
-          ok\ *)
-            norm_path "${ln_ok#ok }"
-            case $ROWS in
-              touches\|"$NP_V"\|*|*"${nl}touches|$NP_V|"*) :;;
-              *) problem "$n_relnote" "relaxes-path: the relaxes entry names $NP_V, which the note does not touch";;
-            esac;;
-          *) problem "$n_relnote" "relaxes-format: a relaxes entry is written path :: list :: entry, with all three parts";;
-        esac
-      done <<EOF
+    while IFS= read -r ln_rx; do
+      [ -n "$ln_rx" ] || continue
+      ln_ok=$(printf '%s\n' "$ln_rx" | awk -v tb="$tab" '
+        {
+          s = $0
+          gsub(/ :: /, tb, s)
+          n = split(s, f, tb)
+          ok = (n == 3)
+          for (i = 1; i <= n; i++) { v = f[i]; gsub(/^[ \t]+|[ \t]+$/, "", v); if (v == "") { ok = 0 } }
+          if (ok) { v = f[1]; gsub(/^[ \t]+|[ \t]+$/, "", v); print "ok " v } else { print "bad" }
+        }')
+      case $ln_ok in
+        ok\ *)
+          norm_path "${ln_ok#ok }"
+          case $ROWS in
+            touches\|"$NP_V"\|*|*"${nl}touches|$NP_V|"*) :;;
+            *) problem "$n_relnote" "relaxes-path: the relaxes entry names $NP_V, which the note does not touch";;
+          esac;;
+        *) problem "$n_relnote" "relaxes-format: a relaxes entry is written path :: list :: entry, with all three parts";;
+      esac
+    done <<EOF
 $L_relaxes
 EOF
-    fi
   fi
 
   # rule 10: may-drop-headings

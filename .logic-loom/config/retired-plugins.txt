@@ -1,0 +1,30 @@
+# Retired LogicLoom plugin and component names.
+#
+# One name per line; '#' comments and blank lines are ignored. Each name is a
+# plugin directory the harness once shipped under plugins/ and no longer does.
+# On a customer's tree such a directory is theirs: the harness checks
+# (constitutional-check.sh, validate-plugin-manifests.py, the bash 3.2 floor
+# scan, the plugin lifecycle and manifest tests) skip it instead of holding it
+# to the harness's own rules, and /update-loom notes refer to this list when
+# they talk about a plugin the harness has retired.
+#
+# Add a name here when a plugin is retired. Never remove one: a customer may
+# still hold the directory.
+sdd-creation
+sdd-git
+sdd-maintenance
+sdd-memory
+sdd-orchestrator
+sdd-orchestrator-hook
+sdd-governance
+sdd-domain-backend
+sdd-domain-database
+sdd-domain-devops
+sdd-domain-frontend
+sdd-domain-performance
+sdd-domain-security
+sdd-domain-testing
+sdd-dev-loop
+loom-dev-loop
+sdd-debug
+sdd-domain-template

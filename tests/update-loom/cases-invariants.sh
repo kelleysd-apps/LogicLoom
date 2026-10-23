@@ -222,6 +222,20 @@ tt "R2 tool-restrictions: a whole policy removed fails" 1 R2 "secrets" "$fx/tr-p
 tt "R2 tool-restrictions: a pattern relax exempts exactly that pattern" 0 ok "" "$fx/tr-pattern-removed.json" --relaxes "$fx/relax-tr-pattern.tsv"
 tt "R2 tool-restrictions: an action relax exempts the downgrade" 0 ok "" "$fx/tr-warn.json" --relaxes "$fx/relax-tr-action.tsv"
 tt "R2 tool-restrictions: a pattern relax does not exempt an action downgrade" 1 R2 "dangerous_commands" "$fx/tr-warn.json" --relaxes "$fx/relax-tr-pattern.tsv"
+# A pattern relax may name the policy section it covers: `pattern@<policy>`. A bare
+# `pattern` row stays "this text, under any policy" (older notes); a scoped row exempts the
+# text ONLY under that policy, so a same-text pattern under a stricter policy stays protected.
+tx() { # NAME RC RULE DETAIL CAND [opts...] : tr-scope-mine.json against CAND
+  tx_n=$1; tx_rc=$2; tx_rule=$3; tx_det=$4; tx_c=$5
+  shift 5
+  t "$tx_n" "$tx_rc" "$tx_rule" "$tx_det" -- --surface "$S_TR" --mine "$fx/tr-scope-mine.json" --candidate "$tx_c" "$@"
+}
+tt "R2 tool-restrictions: a scoped pattern relax exempts the pattern under that policy" 0 ok "" "$fx/tr-pattern-removed.json" --relaxes "$fx/relax-tr-scope-dc-mkfs.tsv"
+tt "R2 tool-restrictions: a scoped pattern relax for another policy does not exempt it" 1 R2 "mkfs" "$fx/tr-pattern-removed.json" --relaxes "$fx/relax-tr-scope-secrets-mkfs.tsv"
+tx "R2 tool-restrictions: the same text under two policies, nothing relaxed, both losses fail" 1 R2 "dangerous_commands" "$fx/tr-scope-both-push-removed.json"
+tx "R2 tool-restrictions: a git_operations-scoped relax exempts git_operations only" 0 ok "" "$fx/tr-scope-gitops-push-removed.json" --relaxes "$fx/relax-tr-scope-gitops-push.tsv"
+tx "R2 tool-restrictions: a git_operations-scoped relax does not cover the same text under dangerous_commands" 1 R2 "dangerous_commands" "$fx/tr-scope-both-push-removed.json" --relaxes "$fx/relax-tr-scope-gitops-push.tsv"
+tx "R2 tool-restrictions: that loss names the stricter policy's pattern" 1 R2 "git.*push" "$fx/tr-scope-both-push-removed.json" --relaxes "$fx/relax-tr-scope-gitops-push.tsv"
 tt "R5 tool-restrictions: a dropped top-level key (version) fails with no exclusions" 1 R5 "version" "$fx/tr-version-dropped.json"
 tt "R5 tool-restrictions: invalid JSON fails" 1 R5 "not valid JSON" "$fx/s-invalid.json"
 
@@ -280,8 +294,8 @@ t "R3 shape crlf: a CRLF mine against an LF candidate keeps its headings" 0 ok "
 t "R3 shape crlf: a CRLF file with a dropped heading still fails" 1 R3 "Directory structure" -- --surface CLAUDE.md --mine "$tmp/md-mine.crlf.md" --candidate "$tmp/md-dropped.crlf.md"
 
 # ====================================================================== R4 project-data
-ladder_before=$UL_T_ROOT/tests/fixtures/release-migrations/kori-amendments-ladder.before
-ladder_after=$UL_T_ROOT/tests/fixtures/release-migrations/kori-amendments-ladder.after
+ladder_before=$UL_T_ROOT/tests/update-loom/fixtures/kori/kori-amendments-ladder.before
+ladder_after=$UL_T_ROOT/tests/update-loom/fixtures/kori/kori-amendments-ladder.after
 pat='^[[:space:]-]*3[[:space:]]*=[[:space:]]*it changes auth, payment, or customer-data logic'
 sed -e 's/^- 3 = it changes auth, payment, or customer-data logic$/- +3 = it changes auth, payment, or customer-data logic, on top of the reversibility line/' \
     -e 's/^  3 = it changes auth, payment, or customer-data logic$/  +3 = it changes auth, payment, or customer-data logic, on top of the reversibility line/' \

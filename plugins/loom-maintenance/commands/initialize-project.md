@@ -243,7 +243,14 @@ their own origin) and write it:
 ```bash
 printf 'LOOM_UPSTREAM_REPO="%s"\n' "<owner>/<repo>" > .logic-loom/config/framework-upstream.conf
 ```
-Do NOT add a git remote — `/update-framework` fetches fetch-only into a namespaced ref.
+Do NOT add a git remote — the updaters (`/update-loom`, `/update-framework`) fetch only, into a namespaced ref.
+
+Heads-up: `.logic-loom/config/framework-upstream.conf` is on `governance.conf`'s
+`protected_paths` list (it decides where updates come from), so writing it raises an
+approval prompt for the main agent. That prompt is the guard working, not a fault:
+say so, let the user approve it, and never route around it. (A subagent is denied
+outright, so do this step in the main session.) A stamped template already has the
+file and skips the write entirely.
 
 ### Step 4d: Point at the Harness ↔ User Boundary
 Tell the user in one or two lines: LogicLoom governs this repo and never writes to

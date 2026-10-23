@@ -314,7 +314,9 @@ is the record that the question was real. Anything not marked `✅ RESOLVED` or
    **Still open, and why this is not marked resolved:** (a)
    `.logic-loom/config/core-paths.manifest` does not exist and
    `extract-proposals.sh` has no denylist→info-only filter, so "never touch user
-   files" is still incidental rather than declared for every other user path;
+   files" is still incidental rather than declared for every other user path
+   (`/update-loom` takes a different route: a file you changed is never
+   overwritten unseen, it is adapted around your edits and shown to you first);
    (b) ~~nothing *injects* core ∪ amendments~~ — **settled 2026-08-24
    (LOOM-0002), no longer counted as an open gap.** The maintainer **declined**
    to wire `amendments.md` into `governance-preflight.sh`: no loader, preflight
@@ -333,7 +335,7 @@ is the record that the question was real. Anything not marked `✅ RESOLVED` or
    contested pair.** *Original thread:* **Add `marketplace.json`.** None exists anywhere — the
    single biggest gap in the two-tier update model. One file makes the repo its
    own marketplace so packs update via native `/plugin update` while the core
-   updates via `/update-framework`. Omit `loom-governance` from `plugins[]`; the
+   updates via `/update-loom`. Omit `loom-governance` from `plugins[]`; the
    floor stays root-anchored and un-disable-able.
 
    **The contradiction (recorded 2026-08-15, not decided):** this thread points

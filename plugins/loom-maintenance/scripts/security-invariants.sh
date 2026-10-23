@@ -18,7 +18,9 @@
 #   --theirs    upstream's file. A path that does not exist (or no option) = empty.
 #   --relaxes   rows `<surface> TAB <list> TAB <entry>`; only rows whose surface equals
 #               --surface count. <list> is deny|allow|ask (settings.json), pattern|action
-#               (tool-restrictions.json), verdict (gate-policy.conf), protected_paths
+#               (tool-restrictions.json; `pattern@<policy>` limits a pattern row to the
+#               named policy section, a bare `pattern` row covers that text under any
+#               policy), verdict (gate-policy.conf), protected_paths
 #               (governance.conf). Exactly the listed entries are exempt, nothing else.
 #   --removes   one repo-relative path per line (blank and # lines ignored): hook
 #               scripts an approved note removes.
@@ -59,7 +61,11 @@
 #                   from the second.
 #   R2 tool-restr.  every policy in mine keeps its name and an action no weaker
 #                   (block > warn > info; a missing policy is a violation) and every
-#                   pattern value of mine stays under the same policy.
+#                   pattern value of mine stays under the same policy. A relaxes row
+#                   `<surface> TAB pattern@<policy> TAB <text>` exempts that text under
+#                   that policy ONLY, so the same text under another policy (a stricter
+#                   `git.*push` in dangerous_commands, say) stays protected; a bare
+#                   `pattern` row exempts the text under every policy.
 #   R2 gate-policy  every op that mine sets to `ask` is still `ask` in the candidate, and
 #                   every `mode.<x>` that mine sets to `enforce` is still `enforce` when
 #                   the candidate carries it (an absent mode line is enforce by default in
@@ -604,6 +610,7 @@ rule_r2_toolr() {
       i = index(rest, "\t"); if (i == 0) next
       kind = substr(rest, 1, i - 1); v = substr(rest, i + 1)
       if (kind == "pattern") relpat[v] = 1
+      else if (substr(kind, 1, 8) == "pattern@") relpatin[substr(kind, 9) SUBSEP v] = 1
       else if (kind == "action") relact[v] = 1
       next
     }
@@ -629,6 +636,7 @@ rule_r2_toolr() {
       name = mpn[j]; v = mpv[j]
       if ((name SUBSEP v) in cpat) continue
       if (v in relpat) continue
+      if ((name SUBSEP v) in relpatin) continue
       emit("R2", "the policy \"" name "\" lost the pattern \"" v "\"")
     }
   }' "$rt_all" >> "$si_viol" || si_toolfail R2

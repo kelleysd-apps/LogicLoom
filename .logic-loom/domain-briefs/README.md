@@ -37,11 +37,11 @@ overlay is still emitted on its own.
 ## Why an overlay and not just editing the shipped brief
 
 `plugins/loom-governance/domain-briefs/*.md` ships with the framework and is
-refreshed by `/update-framework`. Editing those files directly means your
+refreshed by updates. Editing those files directly means your
 project's stack description gets silently overwritten on the next upgrade.
 This directory is **project-owned** — nothing under `.logic-loom/domain-briefs/`
-is ever written by `/update-framework` — so what you write here survives every
-upgrade.
+is ever overwritten by an update (it may offer a reviewed change you approve)
+— so what you write here survives every upgrade.
 
 ## Worked example: a non-web stack
 
