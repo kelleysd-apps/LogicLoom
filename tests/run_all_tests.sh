@@ -183,6 +183,7 @@ run_suite "Release Migrations" "bash tests/contract/test_release_migrations.sh"
 run_suite "Update-Framework Ownership" "bash tests/contract/test_update_framework_ownership.sh"
 run_suite "Update-Framework from 6.x" "bash tests/contract/test_update_from_6x.sh"
 run_suite "Update Loom Engine" "sh tests/contract/test_update_loom.sh"
+run_suite "Update Loom Notes" "sh tests/contract/test_update_notes.sh"
 
 # Validation Tests (Framework v2.0 enhancements)
 run_suite "Git Safety" "bash .logic-loom/tests/test-git-safety.sh"

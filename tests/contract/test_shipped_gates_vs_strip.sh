@@ -334,6 +334,7 @@ else
   IFS='' read -r -d '' ACCOUNTED_REASONS <<'ACC' || true
 Constitutional Compliance Check :: multi-line `run: |` block behind a step-level `if:`; a best-effort advisory report (`|| true`) that cannot redden a cloner's first push, so it cannot be a shipped gate demanding a stripped path.
 Run Update Loom Engine Tests :: single-line `run: sh tests/contract/test_update_loom.sh`; ci_steps() derives only bash|python3 interpreters, so the POSIX-sh interpreter is why it is underived, not because it is unscannable. It SHIPS (tests/** and plugins/** are shipped; none of the engine files is on the strip manifest) and is meant to run on a customer tree. It was run against a tree with every plain-removal strip entry applied and came out green (1148 passed, 0 failed).
+Run Update Loom Notes Tests :: single-line `run: sh tests/contract/test_update_notes.sh`; same reason as Run Update Loom Engine Tests (POSIX-sh interpreter, so underived, not unscannable). It SHIPS (tests/** and plugins/** are shipped), reads only the update notes under plugins/loom-maintenance/updates and builds its own scratch trees, and is meant to run on a customer tree.
 ACC
   N_TOTAL="$(ci_run_total "$CI_WF")"
   N_STEPS="$(ci_steps "$CI_WF" | grep -c . || true)"

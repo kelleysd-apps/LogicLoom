@@ -4,7 +4,7 @@
 **Last Updated**: 2026-08-17
 **Constitution**: v3.3.0 (16 Principles)
 **Architecture**: Governance core + interchangeable workflow packs + Plugin-First + Skill-Based Delegation
-**Total Agents**: 11 (6 plugin + 5 project-level: deep-reasoner, fast-worker, advisor, checker, reviewer)
+**Total Agents**: 13 (6 plugin + 7 project-level: deep-reasoner, fast-worker, advisor, checker, reviewer, update-adapter, update-reviewer)
 **Plugins**: 8
 
 ---
@@ -221,7 +221,9 @@ The **subagent git guard** denies MUTATING git from a subagent. A subagent may r
 ### loom-maintenance (0 agents)
 
 > `framework-sync-agent` shipped here through v6.6.x, moved to
-> `.claude/agents/` by LOOM-0052 — see **Project-level agents** below.
+> `.claude/agents/` by LOOM-0052 — see **Project-level agents** below. The
+> `/update-loom` agents, `update-adapter` and `update-reviewer`, are likewise
+> project-scoped in `.claude/agents/` (read-only: Read, Grep, Glob).
 
 ### loom-memory (0 agents)
 
@@ -267,6 +269,13 @@ their originating plugins above; content unchanged, only the load path fixed:
 | **team-synthesizer** | Merges multi-LLM parallel outputs; cross-model convergence analysis and tribunal confidence scoring | opus | loom-orchestrator |
 | **framework-sync-agent** | Framework updates from upstream | opus | loom-maintenance |
 | **memory-context-agent** | Searches project memory and injects relevant context via preflight hook | haiku | loom-memory |
+
+**`/update-loom` agents** — read-only project agents (tools: Read, Grep, Glob; no Bash) dispatched by the `update-loom` skill. They are not orchestrator-ladder agents:
+
+| Agent | Purpose | Model |
+|-------|---------|-------|
+| **update-adapter** | Returns the full adapted body of one developer-changed file, bringing in an approved improvement and keeping the developer's own changes; the engine re-checks it (R1–R5) | sonnet |
+| **update-reviewer** | Reviews the update plan row by row; may only make a row more cautious or route a `merged-clean` row to `adapt`; judges adapted files against their purpose and each done-when | opus |
 
 > Dispatch inside `/workflow` via `agent(prompt, { agentType: 'deep-reasoner' })`;
 > `agent()`'s per-call `effort` supplies dynamic per-dispatch effort (raw Task
@@ -417,6 +426,7 @@ Quick reference for delegation based on task domain:
 | `/finalize` | - | loom-git | Pre-commit compliance validation (no git execution) |
 | `/create-agent` | subagent-architect | loom-creation cmd; agent is project-scoped `.claude/agents/` (LOOM-0052) | Create new agent |
 | `/create-plugin` | subagent-architect | loom-creation cmd; agent is project-scoped `.claude/agents/` (LOOM-0052) | Create new plugin |
+| `/update-loom` | update-loom skill; update-adapter + update-reviewer | loom-maintenance cmd; agents are project-scoped `.claude/agents/` | Purpose-based updates from upstream (engine `update-loom.sh`) |
 | `/update-framework` | framework-sync-agent | loom-maintenance cmd; agent is project-scoped `.claude/agents/` (LOOM-0052) | Framework updates from upstream |
 | `/initialize-project` | - | loom-maintenance | Post-PRD project customization (also picks the gate-policy posture) |
 | `/scaffold-environments` | environment-scaffolding skill | loom-maintenance | Opt-in scaffolding of the promotion methodology into a new or existing project — detect, propose a delta, write only what is named |
@@ -517,6 +527,8 @@ Every other loadable agent lives in `.claude/agents/`, outside the plugin tree.
 ├── subagent-architect.md                (moved from loom-creation, LOOM-0052)
 ├── team-synthesizer.md                  (moved from loom-orchestrator, LOOM-0052)
 ├── framework-sync-agent.md              (moved from loom-maintenance, LOOM-0052)
+├── update-adapter.md                    (/update-loom: adapts one held file; read-only)
+├── update-reviewer.md                   (/update-loom: reviews the plan; read-only)
 └── memory-context-agent.md              (moved from loom-memory, LOOM-0052)
 
 plugins/

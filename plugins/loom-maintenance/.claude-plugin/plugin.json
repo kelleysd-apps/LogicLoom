@@ -1,6 +1,6 @@
 {
   "name": "loom-maintenance",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Framework maintenance plugin -- update framework, sync upstream, MCP server setup, project initialization, opt-in environment scaffolding, and the /promote-dev -> /promote-staging -> /promote-prod promotion lifecycle (gates and confirms; deploys nothing).",
   "author": "kelleysd-apps",
   "license": "MIT",
@@ -24,7 +24,8 @@
       "framework-updater",
       "mcp-server-setup",
       "project-initialization",
-      "promotion-lifecycle"
+      "promotion-lifecycle",
+      "update-loom"
     ]
   },
   "commands": {
@@ -35,7 +36,8 @@
       "promote-prod",
       "promote-staging",
       "scaffold-environments",
-      "update-framework"
+      "update-framework",
+      "update-loom"
     ]
   }
 }

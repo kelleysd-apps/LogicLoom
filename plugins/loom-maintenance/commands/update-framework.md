@@ -14,6 +14,26 @@ model: opus
 > (verify the branch first). The upstream URL is config-driven
 > (`.logic-loom/config/framework-upstream.conf`), never derived from `origin`.
 
+## Handover to `/update-loom` (check this before anything else)
+
+`/update-loom` is the newer, purpose-based updater. Ask it whether it has fully
+arrived in this copy:
+
+```bash
+sh plugins/loom-maintenance/scripts/update-loom.sh --status
+```
+
+- `bundle=complete` — **stop here and run `/update-loom`.** Do not run the
+  procedure below.
+- `bundle=incomplete missing=…` — part of the new updater is missing or changed.
+  Re-run this command and accept exactly those paths, or run
+  `npx logicloom@7 update-bootstrap`.
+- The script does not exist (or prints `bundle=absent`) — continue with the
+  procedure below. When it offers files, **accept the updater bundle first**:
+  exactly the paths listed in `plugins/loom-maintenance/updates/BUNDLE.sha256`.
+  Everything else it offers may be declined in this old run without losing
+  anything; it comes through `/update-loom` afterwards.
+
 ## Execution Instructions
 
 ### Step 0: Which install is this? — TEMPLATE CLONE or ADOPTED

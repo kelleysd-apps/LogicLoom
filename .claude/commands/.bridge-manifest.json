@@ -24,7 +24,8 @@
     "scaffold-environments": {"plugin": "loom-maintenance", "source": "plugins/loom-maintenance/commands/scaffold-environments.md"},
     "specification": {"plugin": "sdd-specification", "source": "plugins/sdd-specification/commands/specification.md"},
     "swarm": {"plugin": "loom-orchestrator", "source": "plugins/loom-orchestrator/commands/swarm.md"},
-    "update-framework": {"plugin": "loom-maintenance", "source": "plugins/loom-maintenance/commands/update-framework.md"}
+    "update-framework": {"plugin": "loom-maintenance", "source": "plugins/loom-maintenance/commands/update-framework.md"},
+    "update-loom": {"plugin": "loom-maintenance", "source": "plugins/loom-maintenance/commands/update-loom.md"}
   },
   "static": []
 }

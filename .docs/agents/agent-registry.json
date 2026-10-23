@@ -45,6 +45,24 @@
       "status": "active",
       "file": ".claude/agents/framework-sync-agent.md"
     },
+    "update-adapter": {
+      "department": "maintenance",
+      "description": "Read-only: returns the full adapted body of one developer-changed file for /update-loom.",
+      "created": "",
+      "tools": "Read, Grep, Glob",
+      "model": "sonnet",
+      "status": "active",
+      "file": ".claude/agents/update-adapter.md"
+    },
+    "update-reviewer": {
+      "department": "maintenance",
+      "description": "Read-only: reviews the /update-loom plan row by row; may only add caution or route merged-clean to adapt.",
+      "created": "",
+      "tools": "Read, Grep, Glob",
+      "model": "opus",
+      "status": "active",
+      "file": ".claude/agents/update-reviewer.md"
+    },
     "memory-context-agent": {
       "department": "memory",
       "description": "Memory search + context injection via preflight hook.",
@@ -59,10 +77,10 @@
     "governance": 1,
     "orchestration": 1,
     "creation": 2,
-    "maintenance": 1,
+    "maintenance": 3,
     "memory": 1
   },
-  "total_agents": 6,
+  "total_agents": 8,
   "architecture": "Skill-Based Delegation v5.0 + Plugin-First v4.1",
   "last_updated": "2026-02-15"
 }
