@@ -553,7 +553,7 @@ Recorded by the Phase 0 planner. Where these differ from the body above, **these
 
 ---
 
-## Build status — Phase 0 complete 2026-10-21
+## Build status — Phases 0-3 complete 2026-10-23
 
 All ten Phase-0 packages are built: `p0-foundation`, `p0-lint-checks`,
 `p0-invariants`, `p0-engine-status-base`, `p0-engine-plan-classify`,
@@ -571,4 +571,12 @@ Known issues carried into Phase 1 (from the final Codex round; none lose custome
 - (d) Low — the early-exit trap's `command -v cg_unlock` guard can match an unrelated executable named `cg_unlock` on PATH (~71).
 - Also open: improvement-note checks are unsandboxed shell (accepted design limit; mitigated as above).
 
-Next: Phase 1 (per the phase plan above). The v7 scanner is still in the tree; it is retired in Phase 2.
+Phase 1 (commit 49fbaff, 2026-10-22): `/update-loom` skill + command, read-only `update-adapter` and `update-reviewer` agents, `test_update_notes.sh` (every check proven on template, sanitized and adopted trees plus a planted-defect fixture). Rehearsed by hand on a fixture through stage, merge, finish and undo. Review at Standard fixed: safety paths can end only applied/adapted/knowingly replaced; `relaxes:` gets its own exact question; reviewer can reject an adaptation; per-dispatch nonce body markers.
+
+Phase 2 (commit 554738a, 2026-10-23): maintainer chose FULL COVERAGE — 25 notes in `updates/7.0.0/` name every shipped path that differs from v6.6.2; five are safety notes. `BUNDLE.sha256` + maintainer-only generator. Never-shipped v7 migration machinery deleted (release-migrations scanner/lib/conf, record-update-writes.sh, MIGRATION_GUIDE.md, two suites); consumers read `.logic-loom/config/retired-plugins.txt`. Decided: `relaxes:` allowed on a safety note and scopable with `pattern@<policy>`. Governance: updater, notes, both agents, framework-upstream.conf and tool-restrictions.json are protected_paths; subagents may run the engine only in no-commit modes (--status, --detect-base, --plan, --help). Two template leaks fixed (project.conf repo line; artifacts/ contents).
+
+Phase 3 (2026-10-23): `test_update_from_6x.sh` rewritten — a v6.6.2 template clone and adopted install run their OLD extractor, accept the bundle fully/partially, then run their own accepted engine; handover with and without the tag (~10 min). Coverage gate `.logic-loom/scripts/bash/update-coverage.sh` (exempts release stamps, bump-version stamp-only diffs and the one Version-History row `/promote` adds) and channel-map generator `build-update-channels.sh`, both maintainer-only, wired into `/promote` step 2, plugin-tests.yml (PR: warn coverage, fail stale) and promote-to-main.yml (hard gates). `npx logicloom update-bootstrap` in `packaging/adopt`: installs exactly the updater group, verifies hashes, writes `.sdd-sync-ref` only when missing/malformed/proven unreachable/the known-bad c6092b0 stamp and only after a yes; never commits. Advisor + separate installer review at Standard; findings fixed.
+
+Known issues carried: LOOM-0075 (four engine edge cases from Phase 0); LOOM-0076 (an adopted copy whose only usable receipt run is update-bootstrap gets no harness updates — needs an engine change to group_installed and the built-in map); the engine's built-in channel-map heredoc still carries "HAND-DERIVED" comments (rows equal the generated file); `test_update_from_6x.sh` grafts upstream, so the old updater's real fetch + ancestry check against the re-rooted public main is not exercised until a real release; pre-existing failures unrelated to this work: test_promotion_lifecycle.sh (22), test_environment_scaffolding.sh (4), and the two test_shipped_gates_vs_strip.sh assertions that run them.
+
+Next: Phase 4 (polish: `closest` base ladder UX, `--revisit`, declined-note digest wording), then cut 7.0.0. 7.0.0 must not ship without `update-bootstrap`, which shipped docs already reference.

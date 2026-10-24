@@ -1,35 +1,14 @@
-# The files a 6.x customer's /update-framework must still be offered, one row per file, used by
-# tests/contract/test_update_from_6x.sh to assert that a 6.x customer's OLD
-# (v6.6.2) /update-framework — running its own installed extract-proposals.sh,
-# never the version in THIS tree — is actually offered every one of these
-# files when it fetches an upstream that carries this release. The test fails
-# loudly, naming the exact suppressed path(s), if any row here comes back
-# missing or with an unexpected resolution.
+# EXTRA paths a 6.x customer's OLD (v6.6.2) /update-framework must be offered for
+# v7.0.0, on top of the update machinery bundle.
 #
-# Columns (tab-separated): repo-relative path <TAB> expected extract-proposals.sh
-# `resolution` value on a pristine v6.6.2 fixture that has never touched the
-# file. New files (absent from v6.6.2) resolve clean-add; files v6.6.2 already
-# shipped (and the fixture never locally modified) resolve clean-apply. Both
-# mean "safe to adopt automatically" — the customer is never asked to hand-merge
-# a conflict for either.
+# The bundle itself is NOT listed here. tests/contract/test_update_from_6x.sh reads
+# plugins/loom-maintenance/updates/BUNDLE.sha256 (from the sanitized upstream tree
+# a customer would fetch) and expects every row of it to be offered; a hand-typed
+# copy of that list could go stale in exactly the way that test exists to catch.
 #
-# Kept an explicit, reviewable list rather than re-deriving it from the
-# a registry or from `git diff --stat v6.6.2..HEAD`: the point of this fixture is
-# to say, once and by hand, "these are the files a 6.x customer MUST receive for
-# v7.0.0 to actually land" — a script deriving the same list from the same
-# release's own tree could go stale in exactly the way this test exists to catch.
-#
-# WHY extract-proposals.sh IS ON THIS LIST: ADOPTED-repo detection
-# (detect_adopt_mode), the receipt-based ownership filter and the adopted-repo
-# proposal summary landed AFTER the v6.6.2 stamp (39b59d5) and shipped in no
-# tag or npm version. A 6.x customer must be offered the updated extractor like
-# any other changed file.
-#
-# NOT on this list, deliberately: .claude/commands/update-framework.md — the
-# bridge stub Claude Code loads is unchanged since v6.6.2 and only says "read
-# and execute plugins/loom-maintenance/commands/update-framework.md", which IS
-# listed. An unchanged file never appears in the sync-ref..upstream diff, so a
-# row for it would always read MISSING.
-plugins/loom-maintenance/scripts/extract-proposals.sh	clean-apply
-plugins/loom-maintenance/skills/framework-updater/SKILL.md	clean-apply
-plugins/loom-maintenance/commands/update-framework.md	clean-apply
+# What is left for this file are the old-updater files that are NOT in the bundle
+# but that the handover relies on: the 6.x command and skill that carry the handover
+# preamble. Both exist in v6.6.2, so they resolve clean-apply on a pristine fixture.
+# One path per line; '#' comments and blank lines are ignored.
+plugins/loom-maintenance/commands/update-framework.md
+plugins/loom-maintenance/skills/framework-updater/SKILL.md

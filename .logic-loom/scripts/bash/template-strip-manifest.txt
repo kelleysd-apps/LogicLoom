@@ -111,6 +111,23 @@ plugins/loom-maintenance/commands/promote.md
 # never regenerates the manifest (it ships committed and current), and
 # tests/contract/test_update_bundle.sh SKIPs cleanly when the generator is absent.
 .logic-loom/scripts/bash/build-update-bundle.sh
+# The other two update-release generators/gates are release machinery for the same
+# reason. build-update-channels.sh regenerates .logic-loom/config/update-channels.conf
+# from packaging/adopt/payload-manifest.txt (the manifest itself is under packaging/,
+# stripped); update-coverage.sh is the /promote gate that every shipped path is named
+# by an improvement note. A customer runs neither: the map ships committed and
+# current, and the gate needs the previous release tag. tests/contract/
+# test_update_channels.sh and test_update_coverage.sh SKIP cleanly when the script is
+# absent.
+.logic-loom/scripts/bash/build-update-channels.sh
+.logic-loom/scripts/bash/update-coverage.sh
+# This repository's OWN /update-loom bookkeeping must never ship: the ledger of
+# applied improvements and the per-update records are written into a project that has
+# run an update (a customer's tree gets its own on first use). Defensive: neither is
+# tracked on dev-main today, but a tracked copy would hand a customer this
+# repository's history as their own.
+.logic-loom/memory/update-ledger.tsv
+.logic-loom/memory/updates
 #
 # NOTE: .github/workflows/promote-to-main.yml is intentionally NOT stripped here.
 # In the SINGLE-PUBLIC-REPO model the release workflow must live on the default

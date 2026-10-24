@@ -142,13 +142,38 @@ jobs:
                    tests/contract/test_freeze_scope.sh \
                    tests/contract/test_update_loom.sh \
                    tests/contract/test_update_notes.sh \
+                   tests/contract/test_update_coverage.sh \
+                   tests/contract/test_update_channels.sh \
                    tests/contract/test_update_from_6x.sh; do
             [ -f "$t" ] || continue
             case "$t" in
-              *test_update_loom.sh|*test_update_notes.sh) sh "$t" ;;
+              *test_update_loom.sh|*test_update_notes.sh|*test_update_coverage.sh|*test_update_channels.sh) sh "$t" ;;
               *) bash "$t" ;;
             esac
           done
+      # ── THE UPDATE GATES ─────────────────────────────────────────────────────
+      # Hard gates, before anything is built: the channel map and the bundle manifest
+      # are GENERATED files, so a stale one means the release would hand /update-loom a
+      # map or a bundle that disagrees with the tree; and update-coverage.sh fails when
+      # a path this release ships (last vX.Y.Z tag..dev-main, measured after sanitize ->
+      # strip -> scrub in a throwaway copy) is named by no improvement note. They live
+      # on dev-main (maintainer-only, stripped at release) and this job checks out
+      # un-stripped dev-main with full history and tags. Fail-closed: a missing script
+      # is a blocked release, not a skipped gate.
+      - name: Update gates (channel map, bundle manifest, note coverage)
+        run: |
+          set -e
+          for s in build-update-channels.sh build-update-bundle.sh update-coverage.sh; do
+            if [ ! -f ".logic-loom/scripts/bash/$s" ]; then
+              echo "::error::.logic-loom/scripts/bash/$s is missing from dev-main, so the update gates cannot run. Do not release until it is restored."
+              exit 1
+            fi
+          done
+          sh .logic-loom/scripts/bash/build-update-channels.sh --check
+          sh .logic-loom/scripts/bash/build-update-bundle.sh --check
+          # --to HEAD names the committed ref this job checked out; a file an earlier
+          # step left in the work tree is not part of the release
+          sh .logic-loom/scripts/bash/update-coverage.sh --to HEAD
       - name: Constitutional check
         run: bash .logic-loom/scripts/bash/constitutional-check.sh
       - name: Origin sanitization audit (Checks 1-6, pre-strip)

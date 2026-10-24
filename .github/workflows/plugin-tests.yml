@@ -251,6 +251,12 @@ jobs:
       - name: Run Adopt Plan/Apply Reconciliation Tests
         run: bash tests/contract/test_adopt_plan_reconciliation.sh
 
+      # `npx logicloom update-bootstrap`: installs exactly the updater payload
+      # group (derived from BUNDLE.sha256) into a template clone or an adopted
+      # install, so /update-loom can run where the old updater cannot deliver it.
+      - name: Run Adopt update-bootstrap Tests
+        run: bash tests/contract/test_adopt_update_bootstrap.sh
+
       # Adopted-repo filtering in extract-proposals.sh (GitHub #84): detection
       # (receipt vs .logic-loom/AGENTS.md fallback), the five added-path
       # OFFER/SUPPRESS cases, and merge-target suppression. Sources the script
@@ -316,6 +322,34 @@ jobs:
 
       - name: Run Update Loom Bundle Manifest Tests
         run: sh tests/contract/test_update_bundle.sh
+
+      - name: Run Update Loom Coverage Gate Tests
+        run: sh tests/contract/test_update_coverage.sh
+
+      - name: Run Update Loom Channel Map Generator Tests
+        run: sh tests/contract/test_update_channels.sh
+
+      # The release-time update gates, run early on a PR so a stale generated file or a
+      # shipped change no improvement note names is seen before /promote. The channel
+      # map and the bundle manifest are generated, so a stale one FAILS the PR; coverage
+      # only WARNS here (a note may still be on its way) and is a hard gate in
+      # promote-to-main.yml. Maintainer tree only: the scripts are stripped from a
+      # shipped template, where there is nothing to check.
+      - name: Update gates (channel map and bundle fail, coverage warns)
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ ! -f .logic-loom/scripts/bash/update-coverage.sh ]; then
+            echo "no update gates in this tree (a shipped template); nothing to check"
+            exit 0
+          fi
+          rc=0
+          sh .logic-loom/scripts/bash/build-update-channels.sh --check || rc=1
+          sh .logic-loom/scripts/bash/build-update-bundle.sh --check || rc=1
+          sh .logic-loom/scripts/bash/update-coverage.sh --warn --to HEAD | tee "$RUNNER_TEMP/update-coverage.txt"
+          if grep -q '^fail ' "$RUNNER_TEMP/update-coverage.txt"; then
+            echo "::warning title=Update coverage::some shipped paths are named by no improvement note (see the uncovered lines above); /promote refuses the release until they are"
+          fi
+          exit $rc
 
       # Same contract as before (valid JSON + name/version/dependencies present),
       # lifted out of an inline heredoc so it can be run and tested locally, plus

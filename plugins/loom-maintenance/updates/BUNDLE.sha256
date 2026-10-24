@@ -2,7 +2,7 @@ b6f7f91a268426ed4b3c5d8d83da900907228bde45a7f51b29c3123774e81056  .claude/agents
 13b1f2198d45b9d81ec7fdc52bf1b0b9cdbfcbb754a7c422b5169d059465a800  .claude/agents/update-reviewer.md
 c4e044b0baafb28b4ef5ef1ebe763e09611c799444c627f5c02b26c64ada7b3d  .claude/commands/update-loom.md
 ffe044c8459a7e3d17594a4842e47ca74eec292fa52e5e1006ca234de0b3b04e  .logic-loom/config/retired-plugins.txt
-a266417441e5c1e8a042b9f43fecbcbc9775ffc4562131d4f1f29f728d1d6566  .logic-loom/config/update-channels.conf
+563ff639059abba81935151429a483de77e55bbdbc4f99ca047323cde93ded2e  .logic-loom/config/update-channels.conf
 642416bea25337af7971df77dacacca67b1824288646c236bd737ebaa034e715  plugins/loom-maintenance/commands/update-loom.md
 076c68ce2fab64ef2a9bc21aa0bcc8ca891dd549f1845fbd6ed8f88778bdc79c  plugins/loom-maintenance/scripts/json-flat.sh
 5ece3b67b668ca823f82d9e61ac3118084781a6fad24574d5cadddce1c313443  plugins/loom-maintenance/scripts/json-valid.sh
@@ -61,5 +61,5 @@ d351da4ab424172e18f314d1cceb93b735d3732cfc990e480f8ef179ede6aaa1  plugins/loom-m
 f1b80fc53abe1c20b5272e30279d8ded01fcb04abea0a83e5f07aeb5d29b65c7  plugins/loom-maintenance/updates/7.0.0/update-framework-handover.check.sh
 64150ee0916a15abb919718b1b0b46663c99bb2d24b2e04a09ccf4c4880b789b  plugins/loom-maintenance/updates/7.0.0/update-framework-handover.md
 b078fa5124dc81af8e3a8efbffed18e730c0cc72479f4fa6de439c81be52f429  plugins/loom-maintenance/updates/7.0.0/update-loom-test-suite.check.sh
-c178d67ed54e0887340cf6640baa820d9490f4f05b10a35ea54d0e9a13e7630f  plugins/loom-maintenance/updates/7.0.0/update-loom-test-suite.md
+404617ae692c2d4d17d27ca6847b07ade526b8ab6007a5470fd401ea71d794c2  plugins/loom-maintenance/updates/7.0.0/update-loom-test-suite.md
 fc384caeab4d7affdd271d1c676541b4b82adeb6fd9edebd112c08eb2152fd35  plugins/loom-maintenance/updates/README.md

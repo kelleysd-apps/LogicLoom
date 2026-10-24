@@ -43,7 +43,8 @@ floor as a side effect. Name it if you want it.
 
 ## What it will not do
 
-These are enforced in code, not merely intended:
+These are enforced in code, not merely intended (for `init`; `update-bootstrap`,
+below, replaces an updater file that differs only after you confirm it):
 
 - **Never deletes, truncates, or moves your files.**
 - **Never overwrites a file it did not create.** `copyFileNew` opens with `'wx'`,
@@ -67,6 +68,67 @@ files it created from files it merely merged into, removes directories
 non-recursively so anything you added inside one survives, and records a `sha256`
 per file so it can tell a file you never touched from one you have since made
 your own — a mismatch means the file is yours now, and it says to keep it.
+
+## When updates cannot reach you: `update-bootstrap`
+
+`init` installs LogicLoom once. Updates after that come from `/update-loom`
+inside Claude Code. A copy whose old `/update-framework` cannot deliver the new
+updater — `.sdd-sync-ref` is missing, or holds the `c6092b0` stamp that the
+v6.3.0, v6.4.1 and v6.5.0 tag clones carry — is stuck before it starts.
+`update-bootstrap` gets the updater onto it:
+
+```bash
+cd /path/to/your/project          # the repository top level
+npx logicloom@7 update-bootstrap --dry-run     # what it would do; writes nothing
+npx logicloom@7 update-bootstrap               # do it
+git status                                      # the listed files are the only change
+git add -A && git commit -m "Install the LogicLoom updater"
+# then run /update-loom in Claude Code
+```
+
+It works in a template clone and in a copy installed with `init`.
+
+- **Writes only the updater.** The files `plugins/loom-maintenance/updates/BUNDLE.sha256`
+  lists, plus that listing — nothing else. It checks them against their hashes
+  before and after, and prints every file it wrote.
+- **Receipt.** A copy installed with `init` gets one run appended to
+  `.logicloom-adopt-receipt.json`. A template clone has no receipt and gets none.
+- **Commits nothing and runs nothing else.** You commit the result, then run
+  `/update-loom`.
+- **Refuses a dirty tree** (commit or stash first), a symlink in the way, a
+  damaged receipt, and a package whose files do not match their listed hashes.
+  Nothing is written on a refusal.
+- **A file that already exists and differs** is replaced only after you confirm
+  — the prompt, or `--replace-differing` when there is no terminal. It names the
+  files first; they are committed, so `git checkout -- <path>` brings yours back.
+  There is still no `--force`.
+- **The update pointer.** `.sdd-sync-ref` is offered a new value only when it is
+  *provably* unusable: missing, not a commit id, a commit that is not part of an
+  upstream this copy has already fetched, or the `c6092b0` stamp. For those it
+  explains what writing the newest upstream commit it knows there means — every
+  7.0.0 improvement is still offered; files you changed become two-way reviews
+  instead of three-way merges — and writes it only after a yes (the prompt, or
+  `--set-sync-ref` with no terminal). "Cannot tell" is **not** "unusable": a
+  pointer naming a commit this copy has not fetched yet, or checked before any
+  fetch, is left untouched — `/update-loom` will judge it when it runs, and
+  `--set-sync-ref` does not override that. This command never fetches.
+- **Line endings, ignored files, hidden edits.** A file identical to the packaged
+  copy except for CR characters (a CRLF checkout) is not "differing"; it is
+  rewritten with the packaged bytes. A written path that `.gitignore` ignores is
+  named in the report (git will not show or add it). A group path flagged
+  `skip-worktree` or `assume-unchanged` refuses the run — git cannot see edits
+  to it.
+- **Ctrl-C** at a question is a no, stops the run before anything is written, and
+  exits `130`.
+- **Uninstall.** A file that was replaced (it was yours, committed) is never
+  listed for deletion in the receipt's uninstall procedure; it is listed under
+  `remove.restoreFromGit`, to be restored from git.
+
+Exit codes: `0` installed or already in place; `1` refused (nothing written);
+`2` usage; `3` the package itself is wrong; `4` partial (the report says which
+files, and any that landed but did not match their source); `130` cancelled with
+Ctrl-C (nothing written).
+`KNOWN_ISSUES.md` has the same repair by hand.
 
 ## Requirements
 

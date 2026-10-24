@@ -66,6 +66,32 @@
 #   That is the only precedence rule; there is no wildcard and no "ship
 #   everything" line.
 #
+# PAYLOAD GROUPS — THE `#@group` DIRECTIVE  (NOT A SEVENTH VERB, AND WHY)
+#   A payload group is a NAMED SUBSET of the payload that one subcommand installs
+#   on its own. `npx logicloom update-bootstrap` installs the group `updater` and
+#   nothing else. The group is DERIVED, never listed by hand:
+#
+#     #@group <name> :: <bundle-file>
+#
+#   <bundle-file> is a payload-relative `<sha256>  <path>` listing (the format
+#   `sha256sum` prints). The group is EVERY path that listing names, plus the
+#   listing file itself (the listing does not hash itself, and the update engine
+#   reports `bundle=absent` without it). So the group cannot drift from the
+#   bundle: there is no second list to forget to edit. lib/update-bootstrap.js
+#   re-checks, at run time, that every member is covered by an `include:` row
+#   above and not removed by an `exclude:` row, and that the payload's copy of
+#   every member matches its listed hash — a group naming something this package
+#   does not ship is a payload defect and refuses before a byte is written.
+#
+#   WHY A DIRECTIVE IN A COMMENT AND NOT A NEW VERB: the six verbs are a closed
+#   set. tests/contract/test_adopt_payload_manifest.sh pins them, and the strip
+#   manifest tooling and the channel-map generator read this file with that
+#   vocabulary. An unknown verb fails every one of them; a `#@` line is a comment
+#   to every reader that does not know it, so it can change what no other
+#   consumer ships. The cost is that an older reader ignores a malformed
+#   directive silently — lib/manifest.js does not: it reports one as a parse
+#   error, and the update-bootstrap test asserts the directive is present.
+#
 # NODE / npm FLOOR FOR THE PUBLISH WORKFLOW  (PRE-12) — READ BEFORE WRITING
 # .github/workflows/publish-adopt.yml
 #   npm trusted publishing (OIDC from GitHub Actions) requires
@@ -543,3 +569,11 @@ exclude: .logic-loom/plans
 exclude: .logic-loom/logs
 exclude: .loom-active-feature
 exclude: .loom-worktree-env
+
+# ── PAYLOAD GROUPS (see "PAYLOAD GROUPS" in the header) ──────────────────────
+# `updater` — the update machinery, exactly the files plugins/loom-maintenance/
+# updates/BUNDLE.sha256 lists (plus that listing). Every member already ships via
+# the `include:` rows above (.logic-loom, plugins, .claude/commands,
+# .claude/agents); this line only NAMES the subset for `update-bootstrap`. It
+# adds nothing to what `init` installs.
+#@group updater :: plugins/loom-maintenance/updates/BUNDLE.sha256

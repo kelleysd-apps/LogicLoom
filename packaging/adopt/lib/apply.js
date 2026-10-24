@@ -180,6 +180,16 @@ function uninstallProcedure(receipt) {
   // digest was ever recorded for that path (an older receipt, from before this
   // field existed) — that is distinct from "matches", and is read that way below.
   const fileSha256 = {};
+  // path -> { previousSha256 } for a path whose FIRST appearance in the receipt is
+  // a REPLACEMENT (update-bootstrap replacing a file the user already had, with
+  // their confirmation). That file was the user's committed work before this
+  // tool touched it, so uninstall must never list it for deletion: the answer is
+  // "restore your previous version from git". FIRST writer wins, the opposite
+  // direction from fileSha256: if our own earlier run created the path and a
+  // later run replaced OUR bytes, the file is still ours to delete — only the
+  // first write says whose file it was.
+  const restoreFromGit = {};
+  const seenPath = {};
   // path -> pre-merge state ('absent' | 'whitespace-only' | 'content'), for each
   // of the three merge targets, FIRST RUN WINS — the opposite direction from
   // fileSha256 above, and deliberately so. "What did you have before this tool
@@ -218,6 +228,12 @@ function uninstallProcedure(receipt) {
       // changes.
       if (w.path === SETTINGS_SIDECAR) continue;
       if (w.path) {
+        if (!Object.prototype.hasOwnProperty.call(seenPath, w.path)) {
+          seenPath[w.path] = true;
+          if (w.kind === 'file' && w.replaced === true) {
+            restoreFromGit[w.path] = (typeof w.previousSha256 === 'string' && w.previousSha256) ? w.previousSha256 : null;
+          }
+        }
         paths[w.path] = w.kind;
         // Directories are not hashed (fsops.js never hashes one); only carry a
         // digest for a file entry, and LAST writer wins by plain overwrite here.
@@ -225,7 +241,12 @@ function uninstallProcedure(receipt) {
       }
     }
   }
-  const fileList = Object.keys(paths).filter((p) => paths[p] !== 'dir').sort()
+  const restoreList = Object.keys(restoreFromGit).sort().map((p) => ({
+    path: p,
+    previousSha256: restoreFromGit[p],
+    sha256: Object.prototype.hasOwnProperty.call(fileSha256, p) ? fileSha256[p] : null
+  }));
+  const fileList = Object.keys(paths).filter((p) => paths[p] !== 'dir' && !Object.prototype.hasOwnProperty.call(restoreFromGit, p)).sort()
     .map((p) => ({ path: p, sha256: Object.prototype.hasOwnProperty.call(fileSha256, p) ? fileSha256[p] : null }));
   // Reverse lexicographic. A directory path recorded by copyTree always ends in
   // '/', and whenever one of these paths is a strict ancestor of another, the
@@ -359,6 +380,19 @@ function uninstallProcedure(receipt) {
         ? ' Do NOT delete ' + mergeNames.join(' or ') + ' — see the step(s) below for how to undo those instead.'
         : '') +
       ' ANCHOR: ' + anchor.primary + ' ' + anchor.recordedRootIsSecondary + ' ' + anchor.literal
+    );
+  }
+  if (restoreList.length) {
+    steps.push(
+      'DO NOT DELETE the ' + restoreList.length + ' path' + (restoreList.length === 1 ? '' : 's') +
+      ' in uninstall.remove.restoreFromGit. Each was a file you already had, which `update-bootstrap` ' +
+      'replaced with your confirmation — it is your committed work, not something this tool created, so it ' +
+      'is not in uninstall.remove.files. To undo the replacement, restore your previous version from git: ' +
+      '`git log --oneline -- <path>` to find the commit from before the run, then ' +
+      'then restore the path from that commit (git\'s checkout subcommand, naming that commit, `--` and the path). Each entry\'s previousSha256 is the digest of the bytes you ' +
+      'had (use it to check the version you restored is the one that was replaced); its sha256 is what this ' +
+      'tool left. A path replaced when it was not yet committed cannot be restored from git at all — ' +
+      'nothing here claims otherwise.'
     );
   }
   if (didGitignore) {
@@ -509,7 +543,7 @@ function uninstallProcedure(receipt) {
     // read this field, not two — there is no flat `remove` array left to misread
     // as "safe to rm -rf". Step 1 above names both by these exact key names, so
     // the step and this field can never drift apart.
-    remove: { files: fileList, dirsIfEmpty: dirList },
+    remove: { files: fileList, dirsIfEmpty: dirList, restoreFromGit: restoreList },
     // PART 2. Restated here as data, not only inside step 1's prose, so a reader
     // (human or agent) parsing the receipt as JSON gets the anchor without
     // having to regex it out of a paragraph.
@@ -1386,5 +1420,5 @@ module.exports = {
   isSecretShaped, insideRoot, assertWritableTarget, copyTree, spawnAllowed,
   SPAWN_ALLOWLIST, SELF_CAUSED, RECEIPT_SCHEMA, RECEIPT_NAME,
   readReceipt, priorRun, effectiveBlocking, classifyPreMergeState,
-  uninstallProcedure, GITIGNORE_FENCE_BEGIN, GITIGNORE_FENCE_END, SETTINGS_SIDECAR
+  uninstallProcedure, writeReceipt, GITIGNORE_FENCE_BEGIN, GITIGNORE_FENCE_END, SETTINGS_SIDECAR
 };

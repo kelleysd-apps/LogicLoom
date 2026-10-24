@@ -15,6 +15,12 @@
 //   defer:   <path> :: <question>
 //   author:  <pkg-relative src> :: <install path>
 //
+// PLUS ONE DIRECTIVE THAT IS NOT A VERB: `#@group <name> :: <bundle-file>`, a
+// comment line (so every reader that predates it ignores it) naming a payload
+// group derived from a hash listing. See "PAYLOAD GROUPS" in the manifest header
+// for the grammar and for why it is a directive and not a seventh verb. A
+// malformed `#@` line is a parse error here rather than a silent no-op.
+//
 // `author:` IS A SIXTH VERB AND IT WAS ADDED, NOT IMPROVISED. Every other verb
 // names a path IN THE PAYLOAD — the harness tree, resolved against the payload
 // root. The three `.claude/rules/*.md` files are not in that tree: they are
@@ -34,15 +40,24 @@ const fs = require('node:fs');
 
 const VERBS = ['include', 'exclude', 'rename', 'merge', 'defer', 'author'];
 
+const GROUP_DIRECTIVE = /^#@group\s+([a-z][a-z0-9-]*)\s*::\s*(\S+)\s*$/;
+
 function parse(text) {
   const entries = [];
   const errors = [];
+  const groups = [];
   const raw = String(text).split('\n');
 
   for (let i = 0; i < raw.length; i++) {
     const lineNo = i + 1;
     const line = raw[i];
     const trimmed = line.trim();
+    if (trimmed.indexOf('#@') === 0) {
+      const g = GROUP_DIRECTIVE.exec(trimmed);
+      if (!g) { errors.push({ lineNo, line: trimmed, error: "malformed '#@' directive — expected '#@group <name> :: <bundle-file>'" }); continue; }
+      groups.push({ name: g[1], bundle: g[2], lineNo });
+      continue;
+    }
     if (trimmed === '' || trimmed.charAt(0) === '#') continue;
 
     const m = /^([a-z]+):\s*(.*)$/.exec(trimmed);
@@ -68,7 +83,7 @@ function parse(text) {
       entries.push({ verb, path: parts[0].trim(), arg: parts[1].trim(), lineNo });
     }
   }
-  return { entries, errors };
+  return { entries, errors, groups };
 }
 
 function load(file) {

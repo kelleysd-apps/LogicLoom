@@ -179,10 +179,13 @@ run_suite "Adopt Entry Points + Post-Install" "bash tests/contract/test_adopt_en
 run_suite "Adopt Agent-Drivable Install" "bash tests/contract/test_adopt_agent_mode.sh"
 run_suite "Adopt Re-Apply + Self-Caused Preconditions" "bash tests/contract/test_adopt_reapply.sh"
 run_suite "Adopt Plan/Apply Reconciliation" "bash tests/contract/test_adopt_plan_reconciliation.sh"
+run_suite "Adopt update-bootstrap" "bash tests/contract/test_adopt_update_bootstrap.sh"
 run_suite "Update-Framework from 6.x" "bash tests/contract/test_update_from_6x.sh"
 run_suite "Update Loom Engine" "sh tests/contract/test_update_loom.sh"
 run_suite "Update Loom Notes" "sh tests/contract/test_update_notes.sh"
 run_suite "Update Loom Bundle Manifest" "sh tests/contract/test_update_bundle.sh"
+run_suite "Update Loom Coverage Gate" "sh tests/contract/test_update_coverage.sh"
+run_suite "Update Loom Channel Map Generator" "sh tests/contract/test_update_channels.sh"
 
 # Validation Tests (Framework v2.0 enhancements)
 run_suite "Git Safety" "bash .logic-loom/tests/test-git-safety.sh"

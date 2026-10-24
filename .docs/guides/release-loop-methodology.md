@@ -250,11 +250,3 @@ starting from ours.
 - `plugins/loom-maintenance/commands/initialize-project.md` — the
   "offer, adapt, never install unprompted" step that surfaces these
   templates to an adopter.
-
----
-
-## Version History
-
-| Version | Date | Change |
-|---|---|---|
-| 1.0.0 | 2026-09-01 | Initial version (LOOM-0050). |

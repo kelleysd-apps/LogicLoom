@@ -15,7 +15,7 @@
 #   4. No shipped file carries dev-history NARRATIVE (changelogs, migration
 #      provenance, dated stamps, build-stage refs) — the post-history-scrub gate
 #      so the template reads as a fresh harness. KEEP zones (tests/policies/
-#      framework-updater) excluded per the history-surface coverage note.
+#      framework-updater, update notes) excluded per the history-surface coverage note.
 #   `warn:` manifest entries are surfaced as NON-FATAL warnings (deferred items).
 #
 # Exit 0 = clean. Exit 1 = leak. Manifest-driven (template-strip-manifest.txt).
@@ -140,7 +140,11 @@ fi
 # they mirror history-scrub-rules.json's leakGuardHistoryMarkers. KEEP zones are
 # excluded per the history-surface coverage note: tests (current-state regression
 # guards that name removed subsystems), policies (effective-date metadata),
-# framework-updater (illustrative release examples) — plus the plumbing (EXCLUDES).
+# framework-updater (illustrative release examples) and the /update-loom notes tree
+# (a note is release narrative by design: it tells a developer what changed and why)
+# — plus the plumbing (EXCLUDES). The framework-updater zones name paths that still
+# ship in 7.0.0; they move away with the old updater in 7.1.0 (design 3.4), when the
+# skill directory and extract-proposals.sh are removed.
 # Runs meaningfully POST-scrub; on un-stripped dev-main it will (correctly) flag
 # the live history, exactly like the strip-path checks above.
 HISTORY_MARKERS='What changed in v|What was removed \(not replaced\)|## Version History|Changes Summary \(v3|Migration source|loom-migration|DS-STAR|gstack-D|Loom migration, Stage|Stage 8 integrator|\(Stage 9|Stage 11|Stage 13|Stage-5 addition|retargeted in Stage|created in Stages|\*\*Last Updated\*\*: 20|\*\*Created\*\*: 20|Sprint 3 Task|\(NEW - Sprint|[Rr]emoval [Tt]arget: v|Plugin-First Architecture v4|Skill-Based Delegation v5|Plugin-First v4|Feature 003|introduced in v5.0.0|preserved from v5.0.0|preserves the v5.0.0|from v5.0.0|deferred to v0.2|deferred from v0.1|were converted to enhanced skills|RL telemetry was removed|\(legacy\)'
@@ -150,6 +154,7 @@ HIST_EXCLUDES=(
   ":(exclude).docs/policies/*"
   ":(exclude)plugins/loom-maintenance/skills/framework-updater/*"
   ":(exclude)plugins/loom-maintenance/scripts/extract-proposals.sh"
+  ":(exclude)plugins/loom-maintenance/updates/*"
 )
 for p in "${WARN_PATHS[@]}"; do HIST_EXCLUDES+=(":(exclude)$p" ":(exclude)$p/**"); done
 hist_hits="$(git -C "$REPO_ROOT" grep -nIE "$HISTORY_MARKERS" -- . "${HIST_EXCLUDES[@]}" 2>/dev/null)"

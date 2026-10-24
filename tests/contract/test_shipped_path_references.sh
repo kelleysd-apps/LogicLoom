@@ -251,6 +251,17 @@ if (ALLOWLIST_FILE && fs.existsSync(ALLOWLIST_FILE)) {
 // check at all.
 const MD_TOKEN = /[A-Za-z0-9_.\/-]*\/[A-Za-z0-9_.-]+\.md/g;
 
+// Improvement-note list rows (`  - <path> [@channel]` under touches/adds/removes) in the
+// upstream-owned notes tree are DATA the update engine reads: they NAME the files a
+// release changes, they do not point a reader at a document. The exemption is per-LINE,
+// per-TREE and per-SECTION: the whole line must be exactly one list row naming the token,
+// the file must be a note under NOTES_TREE, and the row must sit inside the note's
+// frontmatter (between the opening `---` on line 1 and the next `---`) under a
+// touches/adds/removes key. A prose citation, a body bullet, a row under another
+// frontmatter key, and anything in updates/README.md (no frontmatter) still fail.
+const NOTES_TREE = 'plugins/loom-maintenance/updates/';
+const NOTE_ROW = /^\s+-\s+["']?(\S+?)["']?(\s+@(both|template|adopted))?\s*$/;
+
 const findings = [];
 for (const relFile of shippedFiles) {
   const abs = path.join(REPO_ROOT, relFile);
@@ -261,8 +272,23 @@ for (const relFile of shippedFiles) {
     continue;
   }
   const lines = content.split('\n');
+  // Frontmatter state for a note: the exemption covers ONLY rows of the touches/adds/removes
+  // lists between the opening `---` (line 1) and the next `---`. fm: 0 = no frontmatter
+  // (or it has closed), 1 = inside it. fmKey is the frontmatter key whose list we are in.
+  const isNote = relFile.indexOf(NOTES_TREE) === 0 && relFile.slice(-3) === '.md';
+  let fm = 0;
+  let fmKey = '';
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (isNote) {
+      const bare = line.replace(/\r$/, '');
+      if (i === 0) { fm = bare === '---' ? 1 : 0; }
+      else if (fm === 1 && bare === '---') { fm = 0; fmKey = ''; }
+      else if (fm === 1) {
+        const km = /^([A-Za-z][A-Za-z0-9_-]*):/.exec(bare);
+        if (km) fmKey = km[1];
+      }
+    }
     MD_TOKEN.lastIndex = 0;
     let m;
     while ((m = MD_TOKEN.exec(line))) {
@@ -271,6 +297,10 @@ for (const relFile of shippedFiles) {
       if (allow.indexOf(key) !== -1) continue;
       if (EXCLUDE_ROW_FILES.indexOf(relFile) !== -1 &&
           line.trim() === 'adopt-exclude = ' + token) continue;
+      if (isNote && fm === 1 && (fmKey === 'touches' || fmKey === 'adds' || fmKey === 'removes')) {
+        const nr = NOTE_ROW.exec(line);
+        if (nr && nr[1] === token) continue;
+      }
       const hit = manifestLib.isExcluded(literalParsed, token, false);
       if (hit) {
         findings.push(relFile + ':' + (i + 1) + ': ' + token + '  [excluded by manifest line ' + hit.lineNo + ': "' + hit.path + '"]');
@@ -457,6 +487,85 @@ D3_OUT="$WORKDIR/d3.out"
 run_d "" > "$D3_OUT" 2>&1
 D3_EXIT=$?
 assert "fixture D3: a file NOT on the exempt list gets no exemption" "[ $D3_EXIT -eq 1 ] && grep -qF 'shipped/channels.conf:1:' '$D3_OUT'"
+
+echo ""
+
+# E. improvement-note list rows are data; prose in a note is still a citation
+echo "E. note list rows (touches/adds/removes) are exempt; prose in a note is not"
+
+FIXTURE_E="$WORKDIR/fixture-e"
+NOTE_E=plugins/loom-maintenance/updates/7.0.0/n.md
+mkdir -p "$FIXTURE_E/$(dirname "$NOTE_E")"
+cat > "$FIXTURE_E/manifest.txt" <<'EOF'
+include: plugins
+exclude: docs/guides/stripped.md
+EOF
+printf '%s\n' "$NOTE_E" > "$FIXTURE_E/shipped-list.txt"
+cat > "$FIXTURE_E/$NOTE_E" <<'EOF'
+---
+adds:
+  - docs/guides/stripped.md @template
+  - "docs/guides/stripped.md"
+see docs/guides/stripped.md for why
+  - docs/guides/stripped.md because of prose
+---
+EOF
+E_OUT="$WORKDIR/e.out"
+REPO_ROOT="$FIXTURE_E" MANIFEST_FILE="$FIXTURE_E/manifest.txt" MANIFEST_LIB="$MANIFEST_LIB" \
+  SHIPPED_LIST_FILE="$FIXTURE_E/shipped-list.txt" run_checker > "$E_OUT" 2>&1
+E_EXIT=$?
+assert "fixture E: prose in a note still fails" "[ $E_EXIT -eq 1 ]"
+assert "fixture E: list row with a channel (line 3) is exempt" "! grep -qF ':3: ' '$E_OUT'"
+assert "fixture E: quoted list row (line 4) is exempt" "! grep -qF ':4: ' '$E_OUT'"
+assert "fixture E: prose line (line 5) is reported" "grep -qF ':5: docs/guides/stripped.md' '$E_OUT'"
+assert "fixture E: list row with trailing prose (line 6) is reported" "grep -qF ':6: docs/guides/stripped.md' '$E_OUT'"
+
+echo ""
+
+# E2. the exemption is scoped to the FRONTMATTER touches/adds/removes lists only
+echo "E2. only frontmatter touches/adds/removes rows are exempt; a body bullet is not"
+
+FIXTURE_E2="$WORKDIR/fixture-e2"
+NOTE_E2=plugins/loom-maintenance/updates/7.0.0/n.md
+README_E2=plugins/loom-maintenance/updates/README.md
+mkdir -p "$FIXTURE_E2/$(dirname "$NOTE_E2")"
+cat > "$FIXTURE_E2/manifest.txt" <<'EOF'
+include: plugins
+exclude: docs/guides/stripped.md
+EOF
+printf '%s\n%s\n' "$NOTE_E2" "$README_E2" > "$FIXTURE_E2/shipped-list.txt"
+cat > "$FIXTURE_E2/$NOTE_E2" <<'EOF'
+---
+id: n
+touches:
+  - docs/guides/stripped.md @both
+adds:
+  - docs/guides/stripped.md
+removes:
+  - docs/guides/stripped.md
+see_also:
+  - docs/guides/stripped.md
+---
+Body text.
+  - docs/guides/stripped.md @template
+- docs/guides/stripped.md
+EOF
+cat > "$FIXTURE_E2/$README_E2" <<'EOF'
+# Notes
+  - docs/guides/stripped.md
+EOF
+E2_OUT="$WORKDIR/e2.out"
+REPO_ROOT="$FIXTURE_E2" MANIFEST_FILE="$FIXTURE_E2/manifest.txt" MANIFEST_LIB="$MANIFEST_LIB" \
+  SHIPPED_LIST_FILE="$FIXTURE_E2/shipped-list.txt" run_checker > "$E2_OUT" 2>&1
+E2_EXIT=$?
+assert "fixture E2: gate fails (body bullets are citations)" "[ $E2_EXIT -eq 1 ]"
+assert "fixture E2: touches row (line 4) exempt" "! grep -qF 'n.md:4: ' '$E2_OUT'"
+assert "fixture E2: adds row (line 6) exempt" "! grep -qF 'n.md:6: ' '$E2_OUT'"
+assert "fixture E2: removes row (line 8) exempt" "! grep -qF 'n.md:8: ' '$E2_OUT'"
+assert "fixture E2: a list under another frontmatter key (line 10) is reported" "grep -qF 'n.md:10: docs/guides/stripped.md' '$E2_OUT'"
+assert "fixture E2: a body bullet after the closing fence (line 13) is reported" "grep -qF 'n.md:13: docs/guides/stripped.md' '$E2_OUT'"
+assert "fixture E2: an unindented body bullet (line 14) is reported" "grep -qF 'n.md:14: docs/guides/stripped.md' '$E2_OUT'"
+assert "fixture E2: a bullet in updates/README.md (no frontmatter) is reported" "grep -qF 'README.md:2: docs/guides/stripped.md' '$E2_OUT'"
 
 echo ""
 

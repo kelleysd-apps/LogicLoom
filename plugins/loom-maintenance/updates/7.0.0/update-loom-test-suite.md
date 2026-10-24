@@ -5,7 +5,10 @@ purpose: A template clone can run the /update-loom suite (engine, linter, invari
 touches:
   - tests/contract/test_shipped_gates_vs_strip.sh @template
 adds:
+  - tests/contract/test_adopt_update_bootstrap.sh @template
   - tests/contract/test_update_bundle.sh @template
+  - tests/contract/test_update_channels.sh @template
+  - tests/contract/test_update_coverage.sh @template
   - tests/contract/test_update_from_6x.sh @template
   - tests/contract/test_update_loom.sh @template
   - tests/contract/test_update_notes.sh @template
@@ -24,6 +27,7 @@ adds:
   - tests/fixtures/update-notes/escalation-ladder-policy/tree/.claude/agents/checker.md @template
   - tests/fixtures/update-notes/git-policy-tokenizer/tree/.claude/policies/tool-restrictions.json @template
   - tests/fixtures/update-notes/governance-guard-hardening/delete @template
+  - tests/fixtures/update-notes/governance-protected-paths/tree/.logic-loom/config/governance.conf @template
   - tests/fixtures/update-notes/memory-retrieval/tree/plugins/loom-memory/lib/keyword-backend.sh @template
   - tests/fixtures/update-notes/preflight-review-depth/delete @template
   - tests/fixtures/update-notes/retired-components/tree/.mcp.json @template
@@ -94,6 +98,9 @@ adds:
   - tests/update-loom/fixtures/invariants/relax-posture-switch.tsv @template
   - tests/update-loom/fixtures/invariants/relax-tr-action.tsv @template
   - tests/update-loom/fixtures/invariants/relax-tr-pattern.tsv @template
+  - tests/update-loom/fixtures/invariants/relax-tr-scope-dc-mkfs.tsv @template
+  - tests/update-loom/fixtures/invariants/relax-tr-scope-gitops-push.tsv @template
+  - tests/update-loom/fixtures/invariants/relax-tr-scope-secrets-mkfs.tsv @template
   - tests/update-loom/fixtures/invariants/removes-adopter-hook.txt @template
   - tests/update-loom/fixtures/invariants/removes-old-hook.txt @template
   - tests/update-loom/fixtures/invariants/removes-prefix-only.txt @template
@@ -136,6 +143,9 @@ adds:
   - tests/update-loom/fixtures/invariants/tr-pattern-removed.json @template
   - tests/update-loom/fixtures/invariants/tr-policy-removed.json @template
   - tests/update-loom/fixtures/invariants/tr-same.json @template
+  - tests/update-loom/fixtures/invariants/tr-scope-both-push-removed.json @template
+  - tests/update-loom/fixtures/invariants/tr-scope-gitops-push-removed.json @template
+  - tests/update-loom/fixtures/invariants/tr-scope-mine.json @template
   - tests/update-loom/fixtures/invariants/tr-version-dropped.json @template
   - tests/update-loom/fixtures/invariants/tr-warn.json @template
   - tests/update-loom/fixtures/kori/kori-amendments-ladder.after @template

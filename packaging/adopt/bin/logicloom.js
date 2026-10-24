@@ -30,9 +30,15 @@
 // than write fresh config) and it is the word the design docs use — so typing it
 // works. It is not advertised: one documented way to do a thing.
 //
-// `init` is currently the ONLY subcommand. The shape leaves room for a later
-// `doctor` without forcing a second package; the usage text says so plainly
-// rather than implying a suite that does not exist.
+// `init` is currently the ONLY subcommand that INSTALLS LogicLoom. The shape
+// leaves room for a later `doctor` without forcing a second package; the usage
+// text says so plainly rather than implying a suite that does not exist.
+//
+// `update-bootstrap` is the second subcommand and installs something much
+// smaller: the updater bundle, nothing else, so /update-loom can run in a copy
+// whose old update command cannot deliver it (design §3.3). It is a separate
+// operation from `init` — it works in an already-installed copy, which `init`
+// refuses — and lives in lib/update-bootstrap.js.
 //
 // WHAT `init` DOES: it PLANS, always. Without `--apply` it writes nothing, in
 // any flag combination. With `--apply` it re-plans at write time and installs
@@ -59,6 +65,10 @@ const SUBCOMMANDS = {
   init: {
     summary: 'Set LogicLoom up in this repository (new or existing).',
     detail: 'Plans by default and writes nothing. `--apply --only=<targets>` installs what you name.'
+  },
+  'update-bootstrap': {
+    summary: 'Install just the updater, so /update-loom can run in this copy.',
+    detail: 'For a copy whose old update command cannot deliver it. Run `update-bootstrap --help`.'
   }
 };
 
@@ -74,12 +84,15 @@ function usage() {
   L.push('');
   L.push('SUBCOMMANDS');
   for (const name of Object.keys(SUBCOMMANDS)) {
-    L.push(`  ${name.padEnd(10)} ${SUBCOMMANDS[name].summary}`);
-    L.push(`  ${' '.repeat(10)} ${SUBCOMMANDS[name].detail}`);
+    L.push(`  ${name.padEnd(17)} ${SUBCOMMANDS[name].summary}`);
+    L.push(`  ${' '.repeat(17)} ${SUBCOMMANDS[name].detail}`);
   }
   L.push('');
-  L.push('  `init` is currently the ONLY subcommand. There is no suite behind this shape');
-  L.push('  yet — it exists so a later `doctor` needs no second package.');
+  L.push('  `init` is currently the ONLY subcommand that installs LogicLoom; `update-bootstrap`');
+  L.push('  installs only the updater. There is no suite behind this shape yet — it exists so');
+  L.push('  a later `doctor` needs no second package.');
+  L.push('');
+  L.push('  Options for `update-bootstrap` are in `update-bootstrap --help`.');
   L.push('');
   L.push('OPTIONS for `init`');
   L.push('  [dir]                Repository to work on (default: current directory)');
@@ -283,6 +296,129 @@ function cmdInit(argv) {
   return plan.applyReady ? 0 : 1;
 }
 
+// ── update-bootstrap ──────────────────────────────────────────────────────────
+function updateBootstrapUsage() {
+  const L = [];
+  L.push(`${PKG.name} update-bootstrap — install the updater so /update-loom can run`);
+  L.push('');
+  L.push('USAGE');
+  L.push(`  npx ${PKG.name} update-bootstrap [dir] [options]`);
+  L.push('');
+  L.push('WHEN TO USE IT');
+  L.push('  Your copy\'s old /update-framework cannot hand you the new updater: .sdd-sync-ref is');
+  L.push('  missing, or names a commit upstream does not have (the c6092b0 stamp of the v6.3.0,');
+  L.push('  v6.4.1 and v6.5.0 tag clones). This installs the updater files and nothing else;');
+  L.push('  then /update-loom does the rest. It works in a template clone and in a copy');
+  L.push('  installed with `init`. KNOWN_ISSUES.md has the same repair by hand.');
+  L.push('');
+  L.push('WHAT IT WRITES');
+  L.push('  Only the files of the updater bundle (the paths in');
+  L.push('  plugins/loom-maintenance/updates/BUNDLE.sha256, plus that listing), checked against');
+  L.push('  their hashes before and after. It lists every file it wrote. In a copy installed');
+  L.push('  with `init` it appends one run to .logicloom-adopt-receipt.json; a template clone');
+  L.push('  gets no receipt. It commits nothing, deletes nothing, and runs nothing else — you');
+  L.push('  commit the result, then run /update-loom.');
+  L.push('');
+  L.push('WHAT IT REFUSES');
+  L.push('  - a repository with uncommitted changes (commit or stash them first)');
+  L.push('  - a file at one of those paths that already exists and differs, unless you confirm');
+  L.push('    replacing it (a prompt, or --replace-differing). It names the files first.');
+  L.push('  - a symlink in the way, a damaged receipt, or a package whose files do not match');
+  L.push('    their listed hashes');
+  L.push('  - a path marked skip-worktree or assume-unchanged in git\'s index (git cannot see edits to it)');
+  L.push('');
+  L.push('THE UPDATE POINTER (.sdd-sync-ref)');
+  L.push('  If it is missing, malformed, names a commit outside an already-fetched upstream\'s');
+  L.push('  history, or is the known-bad c6092b0 stamp, this explains what writing the newest');
+  L.push('  upstream commit it knows there would mean (every 7.0.0 improvement is still offered;');
+  L.push('  files you changed become two-way reviews) and writes it ONLY after an explicit yes.');
+  L.push('  A pointer it merely cannot check (a commit this copy has not fetched yet, or no');
+  L.push('  upstream fetched) is left untouched: /update-loom will judge it when it runs.');
+  L.push('');
+  L.push('OPTIONS');
+  L.push('  [dir]                Repository top level (default: current directory)');
+  L.push('  --dry-run            Say what would be written and asked; write nothing');
+  L.push('  --replace-differing  Confirm replacing existing files that differ (non-interactive)');
+  L.push('  --set-sync-ref       Say yes to writing .sdd-sync-ref when it is provably unusable');
+  L.push('                       (non-interactive). Ignored when the pointer is fine or cannot be judged.');
+  L.push('  --payload <dir>      Tree to install from (default: the packaged payload/)');
+  L.push('  --manifest <file>    Payload manifest (default: <pkg>/payload-manifest.txt)');
+  L.push('  -h, --help           This text');
+  L.push('');
+  L.push('EXIT CODES');
+  L.push('  0  installed, or already in place; the pointer may have been left alone');
+  L.push('  1  refused (nothing written)');
+  L.push('  2  usage error');
+  L.push('  3  the package itself is wrong (manifest, payload, git unavailable)');
+  L.push('  4  PARTIAL — some files landed and some did not (or landed but did not match their');
+  L.push('     source); the report says which');
+  L.push('  130  cancelled with Ctrl-C at a question; nothing was written');
+  return L.join('\n');
+}
+
+function parseUpdateBootstrapArgs(argv) {
+  const opts = { target: null, payload: null, manifest: null, help: false,
+                 dryRun: false, replaceDiffering: false, setSyncRef: false };
+  const needsValue = (name, v) => (v === undefined ? { error: `option '${name}' requires a value` } : null);
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    let err = null;
+    if (a === '-h' || a === '--help') opts.help = true;
+    else if (a === '--dry-run') opts.dryRun = true;
+    else if (a === '--replace-differing') opts.replaceDiffering = true;
+    else if (a === '--set-sync-ref') opts.setSyncRef = true;
+    else if (a === '--force' || a === '-f' || a.indexOf('--force=') === 0) {
+      return { error: 'there is no --force. A file that differs is replaced only after you confirm it: ' +
+                      '--replace-differing, or answer the prompt.' };
+    }
+    else if (a === '--target' || a === '--root') { opts.target = argv[++i]; err = needsValue(a, opts.target); }
+    else if (a.indexOf('--target=') === 0) opts.target = a.slice(9);
+    else if (a.indexOf('--root=') === 0) opts.target = a.slice(7);
+    else if (a === '--payload') { opts.payload = argv[++i]; err = needsValue(a, opts.payload); }
+    else if (a.indexOf('--payload=') === 0) opts.payload = a.slice(10);
+    else if (a === '--manifest') { opts.manifest = argv[++i]; err = needsValue(a, opts.manifest); }
+    else if (a.indexOf('--manifest=') === 0) opts.manifest = a.slice(11);
+    else if (a.charAt(0) === '-') return { error: `unknown option '${a}'` };
+    else if (opts.target === null) opts.target = a;
+    else return { error: `unexpected second positional argument '${a}'` };
+    if (err) return err;
+  }
+  if (opts.target === null) opts.target = process.cwd();
+  return opts;
+}
+
+// The yes/no prompt lives in lib/prompt.js, deliberately not in this file: `init` never
+// reads stdin (tests/contract/test_adopt_rules.sh pins that for this file and the
+// applier), and only update-bootstrap may ask a question.
+
+async function cmdUpdateBootstrap(argv) {
+  const opts = parseUpdateBootstrapArgs(argv);
+  if (opts.error) { process.stderr.write(opts.error + '\n\n' + updateBootstrapUsage() + '\n'); return 2; }
+  if (opts.help) { process.stdout.write(updateBootstrapUsage() + '\n'); return 0; }
+  let targetAbs;
+  try {
+    targetAbs = path.resolve(opts.target);
+    if (!fs.statSync(targetAbs).isDirectory()) throw new Error('not a directory');
+  } catch (e) {
+    process.stderr.write(`ERROR: target is not a readable directory: ${opts.target}\n`);
+    return 2;
+  }
+  const bootstrap = require('../lib/update-bootstrap');
+  let res;
+  try {
+    res = await bootstrap.run({
+      pkgRoot: PKG_ROOT, pkgName: PKG.name, pkgVersion: PKG.version,
+      target: targetAbs, payload: opts.payload, manifest: opts.manifest,
+      dryRun: opts.dryRun, replaceDiffering: opts.replaceDiffering, setSyncRef: opts.setSyncRef,
+      ask: require('../lib/prompt').ttyAsk()
+    });
+  } catch (e) {
+    process.stderr.write('ERROR: update-bootstrap aborted: ' + (e && e.message) + '\n');
+    return 3;
+  }
+  return res.exitCode;
+}
+
 function resolveSubcommand(sub) {
   if (Object.prototype.hasOwnProperty.call(SUBCOMMANDS, sub)) return sub;
   if (Object.prototype.hasOwnProperty.call(HIDDEN_ALIASES, sub)) return HIDDEN_ALIASES[sub];
@@ -317,12 +453,14 @@ function main(argv) {
   }
 
   if (resolved === 'init') return cmdInit(argv.slice(1));
-  /* istanbul ignore next — unreachable while init is the only subcommand */
+  if (resolved === 'update-bootstrap') return cmdUpdateBootstrap(argv.slice(1));
+  /* istanbul ignore next — unreachable: every advertised subcommand is dispatched above */
   return 2;
 }
 
 if (require.main === module) {
-  process.exitCode = main(process.argv.slice(2));
+  // `main` returns a number, or a Promise of one for the subcommand that prompts.
+  Promise.resolve(main(process.argv.slice(2))).then((code) => { process.exitCode = code; });
 }
 
 module.exports = { main, usage, SUBCOMMANDS, HIDDEN_ALIASES, resolveSubcommand, AGENT_GUIDE };

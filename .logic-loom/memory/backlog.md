@@ -1346,6 +1346,16 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       6.6.0 stays as published — npm refuses an overwrite, and the difference
       was two placeholders the harness recreates on first use.
 
+- [ ] LOOM-0076 — An adopted copy whose only usable receipt run is update-bootstrap gets no harness updates `status:open`
+      Raised 2026-10-23. `update-bootstrap` records `only: [updater]`; the engine's
+      `group_installed` then finds no `harness` group, so every harness path is skipped
+      as adopter-owned. Fix: `group_installed` treats `updater` and `harness` as
+      overlapping (updater is a subset of harness), and the engine's built-in map
+      heredoc (`ul_default_map`) is regenerated to match `update-channels.conf`.
+      PROTECTED-FILE CHANGE: `plugins/loom-maintenance/scripts/update-loom.sh` is on
+      the protected list. The channel-map generator deliberately emits no `updater`
+      rows (a longest-prefix single group would make every existing adopter skip the
+      engine's own files), so the generator needs no change.
 
 
 ## Provenance

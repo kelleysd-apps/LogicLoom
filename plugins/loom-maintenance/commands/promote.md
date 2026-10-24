@@ -39,10 +39,26 @@ nothing autonomously.
 - Parse `<version>` from `$ARGUMENTS`. Derive `TAG=vX.Y.Z` and `VER=X.Y.Z`. If absent/malformed (`X.Y.Z`), stop.
 - Sanity-check it is a forward bump: compare `VER` to the current `main` release (`git fetch origin main -q` then read the `release:` subject of `origin/main` or `.sdd-sync-ref`). If `VER` is ≤ the current main version, ASK before continuing (re-releasing the same version is usually a mistake).
 
-### 2. Bump + finalize release markers
+### 2. Update gates, then bump + finalize release markers
+- **Update gates first, on the clean `dev-main` tree and BEFORE the bump** (the stamp
+  roll and CHANGELOG edit below are release markers, not content an adopter needs a
+  note for). Each must exit 0; if any fails, STOP — do not release, and fix the cause:
+  - `sh .logic-loom/scripts/bash/update-coverage.sh` — every path this release ships
+    (`<last vX.Y.Z tag>..HEAD`, measured after sanitize → strip → scrub) is named by an
+    improvement note in a `plugins/loom-maintenance/updates/<release>/` folder newer than
+    that tag. A gap prints `uncovered <path>`: write or extend a note and its check, or
+    stop shipping the change. A deleted `plugins/<x>/` directory needs a `removes` row.
+  - `sh .logic-loom/scripts/bash/build-update-channels.sh --check` — the channel map
+    `.logic-loom/config/update-channels.conf` still equals what
+    `packaging/adopt/payload-manifest.txt` generates. If stale, `--write` it, commit, re-run.
+  - `sh .logic-loom/scripts/bash/build-update-bundle.sh --check` — `BUNDLE.sha256` still
+    matches the updater bundle. If stale, `--write` it, commit, re-run.
 - `bash .logic-loom/scripts/bash/bump-version.sh "$VER"` — coherently sets every framework stamp site.
 - Roll the CHANGELOG: change the top `## [Unreleased]` heading to `## [X.Y.Z] - <YYYY-MM-DD>` (today). If there is no `[Unreleased]`, add a new `## [X.Y.Z]` section summarizing the release.
 - Add a Version-History row for `X.Y.Z` near the top of AGENTS.md's history table (skip if one already exists).
+  (`update-coverage.sh` knows this one edit: AGENTS.md is a `bump-version.sh` stamp site, and a stamp
+  file whose only change beyond the version string is exactly one added `| X.Y.Z |` table row is
+  exempt, so this row does not need a note. Any other added line in that file is uncovered.)
 - Verify: `bash .logic-loom/scripts/bash/bump-version.sh --check "$VER"` (must exit 0).
 - Run the contract suite + `bash .logic-loom/scripts/bash/constitutional-check.sh`. If anything is red, STOP — do not release.
 
