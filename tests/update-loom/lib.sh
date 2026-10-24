@@ -21,6 +21,13 @@ set -u
 UL_T_DIR=${here:?lib.sh needs here=<tests/update-loom>}
 UL_T_ROOT=$(CDPATH= cd -- "$UL_T_DIR/../.." && pwd)
 UL_T_FIX=$UL_T_DIR/fixtures
+# Where the engine family under test is read from. Normally the repo's own
+# plugins/loom-maintenance/scripts; UL_T_ENGINE_SRC=<dir> (a directory holding
+# the same file names) points the whole suite at a draft copy instead.
+UL_T_ENGDIR=$UL_T_ROOT/plugins/loom-maintenance/scripts
+if [ -n "${UL_T_ENGINE_SRC:-}" ] && [ -d "$UL_T_ENGINE_SRC" ]; then
+  UL_T_ENGDIR=$(CDPATH= cd -- "$UL_T_ENGINE_SRC" && pwd)
+fi
 SH=${LOOM_TEST_SH:-/bin/sh}
 fail=0
 
@@ -108,8 +115,8 @@ UL_T_SCRIPTS='update-loom.sh update-loom-common.sh json-valid.sh json-flat.sh se
 ul_t_install_engine() { # DIR
   mkdir -p "$1/plugins/loom-maintenance/scripts" || return 1
   for ul_ti_f in $UL_T_SCRIPTS; do
-    if [ -f "$UL_T_ROOT/plugins/loom-maintenance/scripts/$ul_ti_f" ]; then
-      cp "$UL_T_ROOT/plugins/loom-maintenance/scripts/$ul_ti_f" "$1/plugins/loom-maintenance/scripts/$ul_ti_f" || return 1
+    if [ -f "$UL_T_ENGDIR/$ul_ti_f" ]; then
+      cp "$UL_T_ENGDIR/$ul_ti_f" "$1/plugins/loom-maintenance/scripts/$ul_ti_f" || return 1
     fi
   done
 }

@@ -5,7 +5,7 @@
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$here/lib.sh"
 
-lib_dir="$UL_T_ROOT/plugins/loom-maintenance/scripts"
+lib_dir="$UL_T_ENGDIR"
 lib="$lib_dir/update-loom-common.sh"
 notes="$UL_T_FIX/notes/7.0.0"
 

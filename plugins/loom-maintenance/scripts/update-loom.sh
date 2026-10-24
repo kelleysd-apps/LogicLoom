@@ -68,9 +68,13 @@ lock_release() { # drop stage.lock if THIS process holds it
   fi
   return 0
 }
+# CG_READY is set (to 1) right after cg_unlock is defined, further down. It is the
+# engine's own variable, assigned here before the trap exists, so neither the
+# environment nor an executable called cg_unlock somewhere on PATH can fake it.
+CG_READY=0
 ul_exit() { # the EXIT trap: restore check-time permissions, release a held lock, then the shared temp cleanup
   # an exit before cg_unlock is defined (a usage error) has locked nothing: do not call it
-  if command -v cg_unlock >/dev/null 2>&1; then cg_unlock; fi
+  if [ "$CG_READY" = 1 ]; then cg_unlock; fi
   lock_release
   ul_cleanup
 }
@@ -270,10 +274,10 @@ ul_default_map() {
 # update-loom.sh from the upstream copy first, then from this file at HEAD, then
 # from a built-in copy that equals this file.
 #
-# HAND-DERIVED in Phase 0 from packaging/adopt/payload-manifest.txt (the adopt
-# installer payload manifest). From Phase 3 on this file is REGENERATED from that
-# manifest at promote and a freshness gate fails when they differ. Do not hand
-# edit it after that; edit the manifest.
+# GENERATED from packaging/adopt/payload-manifest.txt (the adopt installer payload
+# manifest) by .logic-loom/scripts/bash/build-update-channels.sh. Do not hand edit
+# it; edit the manifest and run the generator with --write. The generator's --check
+# (run at /promote and in CI) fails when they differ.
 #
 # Grammar (one row per line; # starts a comment; blank lines are ignored):
 #   manifest-version = <n>
@@ -282,7 +286,8 @@ ul_default_map() {
 #                                    adopted install records in its receipt, so a
 #                                    path whose group is not installed there is
 #                                    adopter-owned. .claude/hooks is group hooks,
-#                                    everything else is group harness.
+#                                    everything else is group harness unless the
+#                                    manifest row names another group.
 #   adopt-exclude = <pattern>        never installed into an adopted repo. A plain
 #                                    path matches itself and everything under it. A
 #                                    trailing / matches only what is under it. A
@@ -965,7 +970,8 @@ offender_paths() { # `git status --porcelain` lines -> up to five paths, comma-j
 }
 
 # The payload groups an adopted copy has installed: the receipt's union, `all`, or --
-# for an ambiguous copy settled with --channel adopted -- only the core group.
+# for an ambiguous copy settled with --channel adopted -- only the core group. A union
+# naming `updater` (update-bootstrap) also installs the bundle's paths (bundle_member).
 plan_groups_load() {
   case $CH_GROUPS in
     all) PL_INST=all;;
@@ -978,6 +984,48 @@ group_installed() { # GROUP
   [ "$PL_INST" = all ] && return 0
   case ",$PL_INST," in *",$1,"*) return 0;; esac
   return 1
+}
+
+# The paths a BUNDLE.sha256 listing (on stdin) names, one per line: the same reading as
+# bundle_status (a 64-hex hash, blanks, an optional `*` binary marker, then the path;
+# `#` lines, blank lines and CRLF endings ignored).
+bundle_paths() {
+  awk '
+    { sub(/\r$/, "") }
+    /^[ \t]*#/ || /^[ \t]*$/ { next }
+    {
+      if ($0 !~ /^[0-9a-fA-F]/) next
+      h = $1
+      if (length(h) != 64 || h ~ /[^0-9a-fA-F]/) next
+      p = substr($0, length(h) + 1)
+      sub(/^ +/, "", p)
+      if (substr(p, 1, 1) == "*") p = substr(p, 2)
+      if (p != "") print p
+    }'
+}
+
+PL_BUNDLE=
+
+# 0 when PATH belongs to the `updater` payload group an update-bootstrap run installed:
+# every path the bundle lists -- the copy at HEAD and upstream's copy, so a path the new
+# release adds to the bundle arrives too -- plus the listing itself. The channel map files
+# those paths under group `harness`, which a copy that only ran update-bootstrap never
+# received, so without this the updater could never update itself. Nothing outside the
+# bundle becomes installed by it, and the caller applies it to group `harness` paths only
+# (upstream's listing is trusted as far as the engine is -- design §1.11 -- but it cannot
+# widen an updater-only copy into hooks or any other group); a receipt that does not name
+# `updater` never gets here.
+bundle_member() { # PATH
+  case ",$PL_INST," in *,updater,*) ;; *) return 1;; esac
+  if [ -z "$PL_BUNDLE" ]; then
+    PL_BUNDLE=$(ul_mktemp) || exit 1
+    {
+      printf '%s\n' "$UL_BUNDLE"
+      git -C "$root" show "HEAD:$UL_BUNDLE" 2>/dev/null | bundle_paths
+      git -C "$root" show "$UL_UPSTREAM_REF:$UL_BUNDLE" 2>/dev/null | bundle_paths
+    } > "$PL_BUNDLE"
+  fi
+  grep -Fxq -- "$1" "$PL_BUNDLE"
 }
 
 plan_maps_load() { # the rename and merge lists, as newline-separated strings
@@ -1173,8 +1221,13 @@ process_path() { # P BM BS HM HS UM US
       return 0
     fi
     if ! group_installed "$pp_g"; then
-      skip_row adopter-owned "group $pp_g not installed"
-      return 0
+      # the one exception: the updater's own files, when the receipt names `updater` --
+      # and only paths the map files under `harness`, so a bundle listing can never make
+      # a hook (group `hooks`) or any other group's path arrive in an updater-only copy
+      if [ "$pp_g" != harness ] || { ! bundle_member "$pp_lp" && ! bundle_member "$pp_p"; }; then
+        skip_row adopter-owned "group $pp_g not installed"
+        return 0
+      fi
     fi
   fi
 
@@ -1459,52 +1512,84 @@ cg_fp() { # FILE LABEL : one `LABEL cksum size path` line for a regular file
 CG_MODES=
 
 cg_record() { # PATH : append `UGO path` for one real file or directory (never a symlink)
+  # Returns 1 when the mode could not be read or written down: a path whose mode is not
+  # on the list could not be put back, so the caller must not make it read-only.
   [ ! -L "$1" ] && [ -e "$1" ] || return 0
   cr_m=$(ls -ld -- "$1" 2>/dev/null | cut -c1-10)
-  [ -n "$cr_m" ] || return 0
+  [ -n "$cr_m" ] || return 1
   cr_u=-; cr_g=-; cr_o=-
   [ "$(printf '%s' "$cr_m" | cut -c3)" = w ] && cr_u=w
   [ "$(printf '%s' "$cr_m" | cut -c6)" = w ] && cr_g=w
   [ "$(printf '%s' "$cr_m" | cut -c9)" = w ] && cr_o=w
-  printf '%s%s%s %s\n' "$cr_u" "$cr_g" "$cr_o" "$1" >> "$CG_MODES"
+  printf '%s%s%s %s\n' "$cr_u" "$cr_g" "$cr_o" "$1" >> "$CG_MODES" || return 1
+  return 0
 }
 
 cg_lock() { # read-only for the customer's backups and the smoke log while a check runs
   CG_MODES=$(ul_mktemp) || exit 1
+  cl_list=$(ul_mktemp) || exit 1
+  # The marker comes BEFORE the first chmod: a signal that lands inside a chmod -R (the
+  # EXIT trap runs for INT and TERM) must find the lock held and put the modes back.
+  CG_LOCKED=1
   if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then
-    find "$state/mine" -print 2>/dev/null | while IFS= read -r cl_p; do cg_record "$cl_p"; done
-    chmod -R a-w "$state/mine" 2>/dev/null
+    # every mode is written down BEFORE anything is changed; one that cannot be means this
+    # tree is left as it is, and the customer is told
+    cl_bad=
+    if find "$state/mine" -print > "$cl_list" 2>/dev/null; then
+      while IFS= read -r cl_p <&3; do
+        cg_record "$cl_p" || { cl_bad=$cl_p; break; }
+      done 3< "$cl_list"
+    else
+      cl_bad=$state/mine
+    fi
+    if [ -n "$cl_bad" ]; then
+      printf 'warning=read-only lock skipped for %s: could not record the permissions of %s\n' "$state/mine" "$cl_bad"
+    elif ! chmod -R a-w "$state/mine" 2>/dev/null; then
+      printf 'warning=could not make %s read-only for the check\n' "$state/mine"
+    fi
   fi
   if [ -f "$state/last-smoke.log" ] && [ ! -L "$state/last-smoke.log" ]; then
-    cg_record "$state/last-smoke.log"
-    chmod a-w "$state/last-smoke.log" 2>/dev/null
+    if cg_record "$state/last-smoke.log"; then
+      chmod a-w "$state/last-smoke.log" 2>/dev/null || printf 'warning=could not make %s read-only for the check\n' "$state/last-smoke.log"
+    else
+      printf 'warning=read-only lock skipped for %s: could not record its permissions\n' "$state/last-smoke.log"
+    fi
   fi
-  CG_LOCKED=1
 }
 
 cg_unlock() { # idempotent; also called from the EXIT trap and from heal_stale (force)
   if [ "${CG_LOCKED:-0}" = 1 ] || [ "${1:-}" = force ]; then
-    if [ -n "${CG_MODES:-}" ] && [ -s "$CG_MODES" ]; then
-      while IFS= read -r cu_l; do
-        cu_b=${cu_l%% *}; cu_p=${cu_l#* }
-        [ ! -L "$cu_p" ] && [ -e "$cu_p" ] || continue
-        cu_s=
-        for cu_i in 1 2 3; do
-          case $cu_i in 1) cu_w=u;; 2) cu_w=g;; 3) cu_w=o;; esac
-          cu_c=$(printf '%s' "$cu_b" | cut -c"$cu_i")
-          if [ "$cu_c" = w ]; then cu_s=${cu_s:+$cu_s,}$cu_w+w; else cu_s=${cu_s:+$cu_s,}$cu_w-w; fi
-        done
-        chmod "$cu_s" "$cu_p" 2>/dev/null
-      done < "$CG_MODES"
+    if [ -n "${CG_MODES:-}" ]; then
+      # this process locked: put back exactly the modes it wrote down (an empty list
+      # means the signal came before anything was changed, so there is nothing to undo)
+      if [ -s "$CG_MODES" ]; then
+        while IFS= read -r cu_l; do
+          cu_b=${cu_l%% *}; cu_p=${cu_l#* }
+          [ ! -L "$cu_p" ] && [ -e "$cu_p" ] || continue
+          cu_s=
+          for cu_i in 1 2 3; do
+            case $cu_i in 1) cu_w=u;; 2) cu_w=g;; 3) cu_w=o;; esac
+            cu_c=$(printf '%s' "$cu_b" | cut -c"$cu_i")
+            if [ "$cu_c" = w ]; then cu_s=${cu_s:+$cu_s,}$cu_w+w; else cu_s=${cu_s:+$cu_s,}$cu_w-w; fi
+          done
+          chmod "$cu_s" "$cu_p" 2>/dev/null || printf 'warning=could not restore the permissions of %s\n' "$cu_p"
+        done < "$CG_MODES"
+      fi
     else
-      if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then chmod -R u+w "$state/mine" 2>/dev/null; fi
-      if [ -f "$state/last-smoke.log" ] && [ ! -L "$state/last-smoke.log" ]; then chmod u+w "$state/last-smoke.log" 2>/dev/null; fi
+      # a forced unlock after a killed run: no list, so add the owner's write bit back
+      if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then
+        chmod -R u+w "$state/mine" 2>/dev/null || printf 'warning=could not restore write permission under %s\n' "$state/mine"
+      fi
+      if [ -f "$state/last-smoke.log" ] && [ ! -L "$state/last-smoke.log" ]; then
+        chmod u+w "$state/last-smoke.log" 2>/dev/null || printf 'warning=could not restore write permission on %s\n' "$state/last-smoke.log"
+      fi
     fi
     CG_LOCKED=0
     CG_MODES=
   fi
   return 0
 }
+CG_READY=1
 
 cg_live() {
   printf 'L HEAD %s\n' "$(git -C "$root" rev-parse HEAD 2>&1)"
@@ -3514,24 +3599,50 @@ fu_revert() { # COMMIT RECPATH
 # go only when the worktree clean-up really finished: otherwise they stay, FU_CLEAN says
 # why and this returns 1, so the caller keeps its primary result (the update WAS applied,
 # reverted or moved on) but adds the cleanup=incomplete line and exits non-zero.
+# The markers go one at a time, stage.info FIRST and `staged` LAST. `staged` is what
+# --finish and --abandon read to know an update is waiting, and stage.info only adds the
+# tag, so whichever deletion fails the state that remains still describes itself and a
+# retry works. (One `rm -f staged stage.info` could take `staged` and fail on stage.info,
+# leaving a state that said "nothing staged" while the cleanup line said both were kept.)
 FU_CLEAN=
+FU_KEPT=
+fu_marker_gone() { # NAME : 0 when state/NAME is neither a file, a directory nor a symlink
+  [ ! -e "$state/$1" ] && [ ! -L "$state/$1" ]
+}
+fu_kept_phrase() { # what is still in the state directory, in words
+  FU_KEPT=
+  if ! fu_marker_gone staged && ! fu_marker_gone stage.info; then
+    FU_KEPT='staged and stage.info are kept'
+  elif ! fu_marker_gone staged; then
+    FU_KEPT='staged is kept'
+  elif ! fu_marker_gone stage.info; then
+    FU_KEPT='stage.info is kept'
+  fi
+}
 fu_clear_state() {
   FU_CLEAN=
+  FU_KEPT=
   if stg_wt_remove; then
-    rm -f "$state/staged" "$state/stage.info" 2>/dev/null
-    if [ ! -e "$state/staged" ] && [ ! -e "$state/stage.info" ] && [ ! -L "$state/staged" ] && [ ! -L "$state/stage.info" ]; then
-      return 0
+    rm -f "$state/stage.info" 2>/dev/null
+    if fu_marker_gone stage.info; then
+      rm -f "$state/staged" 2>/dev/null
+      if fu_marker_gone staged; then
+        return 0
+      fi
+      SW_WHY='the staged marker could not be removed'
+    else
+      SW_WHY='stage.info could not be removed'
     fi
-    SW_WHY='the staged marker could not be removed'
   fi
   FU_CLEAN=$SW_WHY
-  fu_log "cleanup incomplete: $FU_CLEAN; staged and stage.info are kept so --finish or --abandon can be run again"
+  fu_kept_phrase
+  fu_log "cleanup incomplete: $FU_CLEAN; ${FU_KEPT:-no retry marker is kept}, so --finish or --abandon can be run again"
   return 1
 }
 
 fu_cleanup_line() { # prints the cleanup=incomplete line when fu_clear_state failed
   if [ -n "$FU_CLEAN" ]; then
-    printf 'cleanup=incomplete reason=%s; staged and stage.info are kept, so run --finish or --abandon again once that is fixed\n' "$FU_CLEAN"
+    printf 'cleanup=incomplete reason=%s; %s, so run --finish or --abandon again once that is fixed\n' "$FU_CLEAN" "${FU_KEPT:-no retry marker is kept}"
   fi
 }
 
@@ -3713,6 +3824,17 @@ fin_prepare() { # COMMIT
   plan_maps_load
 }
 
+# Git itself failed reading some part of the staged commit's .applied record (the tag
+# alone is enough: an empty tag would be reported as result=applied tag=). Fail closed:
+# say so, keep staged and stage.info, and let a retry read it again. Used by the landed
+# path of --finish and by fin_moved_on, before either acts on what it read.
+fin_read_failed() {
+  fu_log "git could not read the staged commit's record; staged and stage.info are kept"
+  printf 'result=record-read-failed staged=%s head=%s\n' "$FI_SHA" "$FI_HEAD"
+  printf 'note=git could not read the staged commit'"'"'s .applied record; staged and stage.info are kept, so run --finish again\n'
+  exit 1
+}
+
 cmd_finish() {
   if [ "$#" -ne 0 ]; then echo "error --finish takes no arguments"; exit 2; fi
   state_dir_safe || stg_pre "the update state directory is, or sits under, a symlink; refusing to use it"
@@ -3737,6 +3859,7 @@ cmd_finish() {
   esac
   fi_sha=$FI_SHA
   fin_prepare "$fi_sha"
+  if [ "$fi_rdfail" = 1 ]; then fin_read_failed; fi
   [ -n "$fi_rec" ] || stg_pre "the staged commit carries no .applied record"
   { [ -n "$fi_uid" ] && [ -n "$fi_up" ]; } || stg_pre "the staged commit's .applied record could not be read from git"
   fu_log "=== finish $(date -u +%Y-%m-%dT%H:%M:%SZ) commit=$fi_sha tag=$fi_tag update_id=$fi_uid"
@@ -3800,10 +3923,7 @@ fin_moved_on() {
   fin_prepare "$FI_SHA"
   if [ "$fi_rdfail" = 1 ]; then
     # a transient git failure must not clear the retry state: keep staged and stage.info
-    fu_log "moved-on: git could not read the staged commit's record; staged and stage.info are kept"
-    printf 'result=record-read-failed staged=%s head=%s\n' "$FI_SHA" "$FI_HEAD"
-    printf 'note=git could not read the staged commit'"'"'s .applied record; staged and stage.info are kept, so run --finish again\n'
-    exit 1
+    fin_read_failed
   fi
   mo_line=
   if [ -z "$fi_rec" ]; then

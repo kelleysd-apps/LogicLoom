@@ -8,7 +8,7 @@
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$here/lib.sh"
 
-ENG_SRC=$UL_T_ROOT/plugins/loom-maintenance/scripts/update-loom.sh
+ENG_SRC=$UL_T_ENGDIR/update-loom.sh
 TAB=$(printf '\t')
 
 kv() { printf '%s\n' "$OUT" | sed -n "s/^$1=//p" | head -1; }

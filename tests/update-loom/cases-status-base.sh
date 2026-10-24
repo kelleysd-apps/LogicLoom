@@ -12,7 +12,7 @@
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$here/lib.sh"
 
-ENG_DIR=$UL_T_ROOT/plugins/loom-maintenance/scripts
+ENG_DIR=$UL_T_ENGDIR
 ENG_SRC=$ENG_DIR/update-loom.sh
 MAP_SRC=$UL_T_ROOT/.logic-loom/config/update-channels.conf
 MANIFEST_SRC=$UL_T_ROOT/packaging/adopt/payload-manifest.txt
@@ -727,15 +727,20 @@ norm_map() { awk -F'=' '
     else if (k=="adopt-exclude") print "exclude\t" a
     else if (k=="rename") print "rename\t" a "\t" b
     else if (k=="merge") print "merge\t" a }' "$1"; }
-SHIPPED=$(norm_map "$MAP_SRC" 2>/dev/null | sort)
+SHIPPED=$(norm_map "$MAP_SRC" 2>/dev/null)
 ul_t_check "map: the shipped file exists" test -f "$MAP_SRC"
 ul_t_check "map: the shipped file is not empty" test -n "$SHIPPED"
-ul_t_check "map: the built-in copy equals the shipped file" ul_t_eq "$(printf '%s\n' "$BUILTIN_DUMP" | sort)" "$SHIPPED"
+# parsed rows, UNSORTED: a reordered or dropped row in the built-in heredoc must fail
+ul_t_check "map: the built-in copy's parsed rows equal the shipped file's, in order" ul_t_eq "$BUILTIN_DUMP" "$SHIPPED"
+# the heredoc text itself (comments included): it says GENERATED, not HAND-DERIVED
+BUILTIN_TEXT=$(awk '/<<.ULMAPEOF./ { f = 1; next } /^ULMAPEOF$/ { f = 0 } f' "$ENG_SRC")
+ul_t_check "map: the built-in heredoc text equals the shipped file byte for byte" ul_t_eq "$BUILTIN_TEXT" "$(cat "$MAP_SRC")"
+ul_t_check "map: the built-in heredoc no longer claims to be HAND-DERIVED" ul_t_hasnt "$BUILTIN_TEXT" 'HAND-DERIVED'
 mkdir -p "$BIN/r/.logic-loom/config"
 cp "$MAP_SRC" "$BIN/r/.logic-loom/config/update-channels.conf" 2>/dev/null
 ul_t_commit "$BIN/r" "ship the map" >/dev/null
 run --selftest-map dump
-ul_t_check "map: the file loaded from HEAD equals the shipped file" ul_t_eq "$(printf '%s\n' "$OUT" | sort)" "$SHIPPED"
+ul_t_check "map: the file loaded from HEAD equals the shipped file" ul_t_eq "$OUT" "$SHIPPED"
 ul_t_check "map: manifest-version is 1" ul_t_has "$OUT" "^version${TAB}1\$"
 ul_t_check "map: .logic-loom is group harness" ul_t_has "$OUT" "^harness${TAB}\\.logic-loom${TAB}harness\$"
 

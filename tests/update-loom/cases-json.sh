@@ -4,7 +4,7 @@
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$here/lib.sh"
 
-scripts="$UL_T_ROOT/plugins/loom-maintenance/scripts"
+scripts="$UL_T_ENGDIR"
 jv="$scripts/json-valid.sh"
 jf="$scripts/json-flat.sh"
 fix="$UL_T_FIX/world"

@@ -1137,7 +1137,7 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       Reopen trigger: a hooks module demonstrably executes on an installed
       version AND the feature appears in the public changelog.
 
-- [ ] LOOM-0075 — update-loom Phase 0 carry-over: three medium edge cases and one low from the final Codex review `status:open`
+- [x] LOOM-0075 — update-loom Phase 0 carry-over: three medium edge cases and one low from the final Codex review `status:done`
       Filed 2026-10-21. None of these lose customer work. All in
       `plugins/loom-maintenance/scripts/update-loom.sh`.
       (a) Medium — a kill during `cg_lock`'s chmod can leave `state/mine` read-only: `CG_LOCKED` is set after both chmods, and recording/restoring mode errors are ignored (~1461-1497).
@@ -1145,6 +1145,7 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       (c) Medium — a landed `--finish` ignores `fi_rdfail`, so a tag-only git read failure can report `result=applied` with an empty tag and clear state (~3739).
       (d) Low — the early-exit trap's `command -v cg_unlock` guard can match an unrelated executable named `cg_unlock` on PATH (~71).
       Detail: `features/update-loom/exploration/design.md` § Build status.
+      fixed 2026-10-24: cg_lock marks before chmod and records modes first; fu_clear_state ordered deletes; --finish fails closed on any record-read failure; CG_READY flag instead of command -v
 
 - [ ] LOOM-0061 — The dangerous-command guard fails OPEN with a bare `allow` that is indistinguishable from a healthy one `status:open`
       Filed 2026-09-04, verified by reading the shipped code rather than probing
@@ -1346,7 +1347,7 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       6.6.0 stays as published — npm refuses an overwrite, and the difference
       was two placeholders the harness recreates on first use.
 
-- [ ] LOOM-0076 — An adopted copy whose only usable receipt run is update-bootstrap gets no harness updates `status:open`
+- [x] LOOM-0076 — An adopted copy whose only usable receipt run is update-bootstrap gets no harness updates `status:done`
       Raised 2026-10-23. `update-bootstrap` records `only: [updater]`; the engine's
       `group_installed` then finds no `harness` group, so every harness path is skipped
       as adopter-owned. Fix: `group_installed` treats `updater` and `harness` as
@@ -1356,6 +1357,14 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       the protected list. The channel-map generator deliberately emits no `updater`
       rows (a longest-prefix single group would make every existing adopter skip the
       engine's own files), so the generator needs no change.
+      fixed 2026-10-24: bundle_member — an updater receipt makes BUNDLE.sha256-listed harness-group paths installed; other groups and non-bundle paths stay adopter-owned; built-in map comments refreshed
+
+- [ ] LOOM-0077 — update-loom engine: three pre-existing minor items from the Phase 3 review `status:open`
+      Filed 2026-10-24. None lose customer work; all in
+      `plugins/loom-maintenance/scripts/update-loom.sh` (protected file).
+      (i) A forced unlock after SIGKILL (also via `--status` heal_stale) runs `chmod -R u+w state/mine`, making a deliberately read-only backup writable. Fix: persist the modes list under `state/` before the baseline so the forced path restores exactly (~:834, :1573-1580, :2442).
+      (ii) A landed staged commit whose `.applied` record is genuinely absent is stuck: `--finish` refuses, `--abandon` refuses landed, `--undo` needs an id. Give an escape hatch and name it in the note (~:3858, :3481).
+      (iii) `staged` absent with `stage.info` present leaves `stage.info` orphaned (`--abandon` prints nothing-staged). Clean it (~:3470-3490).
 
 
 ## Provenance
