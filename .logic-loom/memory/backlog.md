@@ -1359,12 +1359,13 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       engine's own files), so the generator needs no change.
       fixed 2026-10-24: bundle_member — an updater receipt makes BUNDLE.sha256-listed harness-group paths installed; other groups and non-bundle paths stay adopter-owned; built-in map comments refreshed
 
-- [ ] LOOM-0077 — update-loom engine: three pre-existing minor items from the Phase 3 review `status:open`
+- [ ] LOOM-0077 — update-loom engine: four pre-existing minor items from the Phase 3 and Phase 4 reviews `status:open`
       Filed 2026-10-24. None lose customer work; all in
       `plugins/loom-maintenance/scripts/update-loom.sh` (protected file).
       (i) A forced unlock after SIGKILL (also via `--status` heal_stale) runs `chmod -R u+w state/mine`, making a deliberately read-only backup writable. Fix: persist the modes list under `state/` before the baseline so the forced path restores exactly (~:834, :1573-1580, :2442).
       (ii) A landed staged commit whose `.applied` record is genuinely absent is stuck: `--finish` refuses, `--abandon` refuses landed, `--undo` needs an id. Give an escape hatch and name it in the note (~:3858, :3481).
       (iii) `staged` absent with `stage.info` present leaves `stage.info` orphaned (`--abandon` prints nothing-staged). Clean it (~:3470-3490).
+      (iv) Added 2026-10-26 (Phase 4 review): every update appends a fresh `declined` ledger row per snoozed note (same blob, new upstream sha and date), so the ledger grows N rows per run. Dedupe, or skip a snoozed note whose last row is already `declined` with the same blob (`stg_ledger_rows` / `stg_ledger_emit`).
 
 
 ## Provenance

@@ -9,7 +9,9 @@
 #                       a crashed stage's leftovers). clean=no carries a clean_error=
 #                       line when git status itself failed, so the skill does not ask
 #                       the customer to commit changes that are not there.
-#   --detect-base       which upstream commit this copy was last updated from
+#   --detect-base       which upstream commit this copy was last updated from. When only
+#                       a closest match exists the first line stays `closest <sha> <n>`
+#                       and up to three `candidate=<sha> <n>` lines follow it, best first
 #   --set-base <sha>    record that commit in .sdd-sync-ref (one commit, that file only)
 #   --bootstrap-copy    copy upstream's engine into <gitdir>/loom/bootstrap/ and print
 #                       where, so a stale local engine can be replaced for one update
@@ -41,6 +43,7 @@
 #   --i-am-pointing-at-a-fork
 #   --revisit                      --plan only: a declined note whose check still fails is
 #                                  listed as snoozed=no even if its text did not change
+#                                  (so --plan prints snoozed=0 and offers it again)
 #   --channel template|adopted     settles an ambiguous detection; refused when the
 #                                  detection is unambiguous and disagrees
 #
@@ -911,12 +914,16 @@ remap_known_bad() { # STAMP -> the mapped main commit, or nothing
 UPSTREAM_HEAD=
 
 # Rung 3. Walks upstream's first-parent history (newest first, at most 400 commits) and
-# counts, for each commit, the harness-owned paths that differ from HEAD. The newest
-# exact match wins; otherwise the fewest differences, newest on a tie. .sdd-sync-ref is
-# left out of the comparison: it is the very pointer being repaired. Sets CL_SHA and
-# CL_N, returns 1 when nothing can be matched (no harness files in HEAD, or no history).
+# counts, for each commit, the harness-owned paths that differ from HEAD. .sdd-sync-ref
+# is left out of the comparison: it is the very pointer being repaired. It keeps the
+# three best candidates: the fewest differences first, the OLDEST commit on a tie (a base
+# that is too new silently freezes out upstream changes for good; one that is too old
+# only costs review), every one a distinct commit. The first exact match (0 differences) ends the walk and is then
+# the only candidate. Sets CL_CANDS (one `<sha> <n>` line per candidate, best first) and
+# CL_SHA / CL_N (the best one), and returns 1 when nothing can be matched (no harness
+# files in HEAD, or no history).
 closest_search() {
-  CL_SHA=; CL_N=
+  CL_SHA=; CL_N=; CL_CANDS=
   cs_pf=$(ul_mktemp) || exit 1
   harness_prefixes | awk -F'\t' -v s="$UL_SYNC_REF" '$1 != s { print $1 }' > "$cs_pf"
   set --
@@ -926,7 +933,9 @@ closest_search() {
   [ "$#" -gt 0 ] || return 1
   cs_any=$(git -C "$root" ls-tree -r --name-only HEAD -- "$@" 2>/dev/null | sed -n '1p')
   [ -n "$cs_any" ] || return 1
-  cs_best=; cs_bn=
+  cs_rows=$(ul_mktemp) || exit 1
+  : > "$cs_rows"
+  cs_i=0
   for cs_c in $(git -C "$root" rev-list --first-parent -n 400 "$UL_UPSTREAM_REF" 2>/dev/null); do
     if cs_o=$(git -C "$root" diff --ignore-cr-at-eol --name-only "$cs_c" HEAD -- "$@" 2>/dev/null); then
       :
@@ -934,11 +943,17 @@ closest_search() {
       cs_o=$(git -C "$root" diff --name-only "$cs_c" HEAD -- "$@" 2>/dev/null) || continue
     fi
     cs_n=$(printf '%s\n' "$cs_o" | awk 'NF { n++ } END { print n + 0 }')
-    if [ -z "$cs_bn" ] || [ "$cs_n" -lt "$cs_bn" ]; then cs_best=$cs_c; cs_bn=$cs_n; fi
+    cs_i=$((cs_i + 1))
+    printf '%s\t%s\t%s\n' "$cs_n" "$cs_i" "$cs_c" >> "$cs_rows"
     [ "$cs_n" -eq 0 ] && break
   done
-  [ -n "$cs_best" ] || return 1
-  CL_SHA=$cs_best; CL_N=$cs_bn
+  [ -s "$cs_rows" ] || return 1
+  # fewest differences first; the walk is newest first, so the HIGHEST position (the
+  # oldest commit) wins a tie
+  CL_CANDS=$(LC_ALL=C sort -t "$ul__tab" -k1,1n -k2,2nr "$cs_rows" | awk -F'\t' 'NR > 3 { exit } { print $3 " " $1; if ($1 == 0) exit }')
+  [ -n "$CL_CANDS" ] || return 1
+  set -- $(printf '%s\n' "$CL_CANDS" | sed -n '1p')
+  CL_SHA=$1; CL_N=$2
   return 0
 }
 
@@ -1720,7 +1735,8 @@ notes_offer() {
     no_sn=no
     if [ "$no_off" = b ] && [ "$no_lo" = declined ]; then
       no_dc=yes
-      if [ "$no_blob" = "$no_lb" ] && [ "$OPT_REVISIT" != 1 ]; then no_sn=yes; fi
+      # a safety note is never snoozed (a hand-edited `declined` row on one must not hide it)
+      if [ "$no_blob" = "$no_lb" ] && [ "$OPT_REVISIT" != 1 ] && [ "$no_sf" != true ]; then no_sn=yes; fi
     fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$no_id" "$no_rel" "$no_sf" "$no_t" "$no_ad" "$no_rm" "$no_rq" "$no_c" "$no_d" "$no_blob" "$no_off" "$no_dc" "$no_sn" "$no_cl" >> "$NT_OFF"
   done 3< "$NT_WORK"
@@ -2150,6 +2166,11 @@ cmd_plan() {
   # ---- report
   pl_rows=$(awk 'END { print NR + 0 }' "$state/plan.tsv")
   pl_pending=$(awk -F'\t' '$2 != "keep" && $2 != "excluded" && $2 != "adopter-owned" { n++ } END { print n + 0 }' "$state/plan.tsv")
+  # notes the customer declined before whose text has not changed (and no --revisit):
+  # notes.tsv column 12. The skill decides them `decline` without asking and, when
+  # there are any, tells the customer once how to see them again.
+  pl_sn=$(awk -F'\t' '$12 == "yes" { n++ } END { print n + 0 }' "$state/notes.tsv")
+  pl_snids=$(awk -F'\t' '$12 == "yes" { printf "%s%s", (n++ ? "," : ""), $1 }' "$state/notes.tsv")
   printf 'result=planned\n'
   printf 'channel=%s\n' "$CHANNEL"
   printf 'base=%s\n' "$PL_BASE"
@@ -2162,8 +2183,13 @@ cmd_plan() {
   awk -F'\t' '{ c[$2]++ } END { for (k in c) print k "\t" c[k] }' "$state/plan.tsv" | LC_ALL=C sort | awk -F'\t' '{ print "class." $1 "=" $2 }'
   printf 'rows=%s\n' "$pl_rows"
   printf 'notes=%s groups=%s blocked=%s twoway=%s\n' "$NT_N" "$NT_G" "$NT_B" "$NT_T"
+  printf 'snoozed=%s\n' "$pl_sn"
+  if [ "$pl_sn" -gt 0 ]; then printf 'snoozed_ids=%s\n' "$pl_snids"; fi
   printf 'plan=%s/plan.tsv\n' "$state"
-  if [ "$pl_pending" -eq 0 ] && [ "$NT_N" -eq 0 ]; then printf 'uptodate=yes\n'; fi
+  # up to date: nothing pending, and either no note is offered or every offered note is
+  # snoozed (a snoozed note is decided `decline` without a question, so it asks for
+  # nothing; --revisit makes pl_sn 0, so its notes are offered and this stays quiet)
+  if [ "$pl_pending" -eq 0 ] && [ "$NT_N" -eq "$pl_sn" ]; then printf 'uptodate=yes\n'; fi
   return 0
 }
 
@@ -2479,11 +2505,13 @@ cmd_status() {
   return 0
 }
 
-# The base ladder (design 2.2 step 1). Sets db_verdict (`<rung> <sha> [n]` or `none`) and
-# db_rec (the pointer as committed). Needs UPSTREAM_HEAD and the channel map.
+# The base ladder (design 2.2 step 1). Sets db_verdict (`<rung> <sha> [n]` or `none`),
+# db_cands (the closest rung's `<sha> <n>` candidate lines, best first; empty on every
+# other rung) and db_rec (the pointer as committed). Needs UPSTREAM_HEAD and the channel map.
 detect_base_verdict() {
   db_rec=$(recorded_stamp)
   db_verdict=
+  db_cands=
   db_full=$(reach_full "$db_rec") || db_full=
 
   # (0) handover: the old updater advanced the pointer and tagged what it was before
@@ -2510,6 +2538,7 @@ detect_base_verdict() {
   # (3) closest harness match in upstream's public history
   if [ -z "$db_verdict" ] && closest_search; then
     db_verdict="closest $CL_SHA $CL_N"
+    db_cands=$CL_CANDS
   fi
   [ -n "$db_verdict" ] || db_verdict=none
 }
@@ -2528,6 +2557,9 @@ cmd_detect_base() {
   detect_base_verdict
   db_sh=no; is_shallow && db_sh=yes
   printf '%s\n' "$db_verdict"
+  if [ -n "$db_cands" ]; then
+    printf '%s\n' "$db_cands" | awk '{ print "candidate=" $1 " " $2 }'
+  fi
   printf 'recorded=%s\n' "${db_rec:-missing}"
   printf 'shallow=%s\n' "$db_sh"
   return 0

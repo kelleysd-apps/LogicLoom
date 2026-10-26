@@ -40,13 +40,15 @@ unasked. Never say "three-way", "ledger" or "blob" unless they ask how it works.
 - `<state>` = `$(git rev-parse --absolute-git-dir)/loom/update` (run that command once and use the literal path). It is per clone and never committed.
 - Files you will read under `<state>`: `plan.tsv`, `notes.tsv`, `groups.tsv`, `adapt.tsv`, `adapted.tsv` (written by `--adapt-save`: one row per saved file, the path and the approved note ids; Step 5 relies on it), `notes/<id>.md`, `diffs/<path>.base-upstream.diff` and `.base-local.diff`, `reviewer/<path>.log`, `unresolved/<path>.lost.diff`, `transaction.txt`, `meta`.
 - Files you write: `<state>/adapt/out/<path>` (adapter bodies) and `<state>/decisions.tsv`. `<state>/adapt/out/` does not exist after `--plan`; you create it (and its parent directories) when you save the first adapter body.
-- Column layouts (tab-separated, no header): the header comment of `plugins/loom-maintenance/scripts/update-loom-common.sh` is the binding contract. In short: `plan.tsv` = path, class, proposed (`apply|hold|keep|skip`), detail. `notes.tsv` = id, note file, safety, touches, blocked (`-` or blocker id), declined-before, group, untouched, project-data, check, offer. `groups.tsv` = group id, comma-joined note ids (pseudo-id `_unnoted` = changes no note covers). `adapt.tsv` = path, note ids (or `-`), base sha (`-` for a two-way row), theirs sha (`-` for a project-data row), mine sha. `adapted.tsv` = path, approved note ids.
+- Column layouts (tab-separated, no header): the header comment of `plugins/loom-maintenance/scripts/update-loom-common.sh` is the binding contract. In short: `plan.tsv` = path, class, proposed (`apply|hold|keep|skip`), detail. `notes.tsv` = id, note file, safety, touches, blocked (`-` or blocker id), declined-before, group, untouched, project-data, check, offer, snoozed (`yes|no`). `groups.tsv` = group id, comma-joined note ids (pseudo-id `_unnoted` = changes no note covers). `adapt.tsv` = path, note ids (or `-`), base sha (`-` for a two-way row), theirs sha (`-` for a project-data row), mine sha. `adapted.tsv` = path, approved note ids.
 
 If the user passes `--channel template|adopted` (Step 0 can require it), pass the same flag to every later engine call.
 
 ## Step 0: Undo, or preflight
 
 **If the user asked to undo** ("undo the update", `/update-loom undo [id]`), jump to "Undo" at the end.
+
+**If the user asked to revisit** (`/update-loom revisit`, or "show me the improvements I skipped"), follow the normal flow below with one change: add `--revisit` to the Step 2 `--plan` call and to no other call. Every improvement they skipped earlier is then asked about again (Step 3).
 
 Otherwise run `sh plugins/loom-maintenance/scripts/update-loom.sh --status`. It fetches upstream into a local ref and changes nothing else (it may heal a crashed earlier run's leftovers, `healed=yes`). Read:
 
@@ -69,16 +71,16 @@ If the user's own words were "update from a fork", handle Rule 4 now, before any
 Run `--detect-base`. The first line is the verdict; `recorded=` and `shallow=` follow.
 
 - `handover <sha>`, `recorded <sha>` or `remap <sha>` — fine; carry on. (`handover` means this is the first run after the old updater; every improvement will be offered once.)
-- `closest <sha> <n>` — no exact match. Show the user that commit's date and subject (`git log -1 --format='%cs %s' <sha>`, read-only) and that it differs from the nearest known point by `<n>` files. Ask (AskUserQuestion): *Yes, that is where my copy started* (recommended) / *Not sure*. On yes run `--set-base <sha>` (it commits `.sdd-sync-ref` alone; prints `base=<sha>`). On *Not sure*, stop: a mentor can help; do not guess.
+- `closest <sha> <n>` — no exact match. Up to three `candidate=<sha> <n>` lines follow the verdict, best first (the first is the verdict's own commit; `<n>` is how many of your files differ from that commit, so smaller is closer). If an older engine copy prints none, treat the `closest` line as the only candidate. For each candidate show its date and subject (`git log -1 --date=short --format='%ad %s' <sha>`, read-only), its file count (`0` reads "identical to your files"), and the files that differ from it (read-only `git diff --name-only <sha> HEAD`, leaving out paths under `web/`, `apps/`, `features/`, `specs/` and `.brain/`, and showing at most 10 with "and N more"). Say "If unsure, pick the older one: an older start only means a longer review, a newer one can hide upstream changes for good." On a tie the engine already puts the older commit first. Ask once (AskUserQuestion), "Which of these is where your copy started?", with one option per candidate, best first and the first marked (Recommended), plus a last option *None of these*. A candidate chosen: run `--set-base <sha>` (it commits `.sdd-sync-ref` alone; prints `base=<sha>`). *None of these*: stop, do not guess, and give the two repair routes — the written steps in `KNOWN_ISSUES.md`, or `npx logicloom@7 update-bootstrap`.
 - `none` — stop. Say the update cannot tell where this copy started, and give the two fixes: the written repair steps in `KNOWN_ISSUES.md`, or `npx logicloom@7 update-bootstrap`.
 
 ## Step 2: Plan
 
-Run `--plan` with the Bash tool's maximum timeout (600000 ms): the checks can be slow. If it is cut off, run the identical command again; it clears its own leftovers. Add `--revisit` only if the user asked to be re-asked about skipped improvements.
+Run `--plan` with the Bash tool's maximum timeout (600000 ms): the checks can be slow. If it is cut off, run the identical command again; it clears its own leftovers. Add `--revisit` only if the user asked to revisit (Step 0); then `snoozed` below is 0 and every skipped improvement is offered again.
 
 - `result=aborted reason=…` — relay the reason in plain words and stop (most often: uncommitted changes, an unfinished merge, a staged update waiting).
-- `uptodate=yes` — say "You are up to date." Stop.
-- `result=planned` — read `rows=`, `notes=N groups=N blocked=N twoway=N`, `base_rung=`, `warning=` (relay it). Continue.
+- `uptodate=yes` — say "You are up to date." Stop. When `snoozed` is above 0 (every note still on offer is one they skipped earlier), first say the Step 3 line, "You skipped N improvement(s) earlier; run `/update-loom revisit` to see them again.", before "You are up to date."; stage nothing.
+- `result=planned` — read `rows=`, `notes=N groups=N blocked=N twoway=N`, `snoozed=N` (always printed; the ids follow in `snoozed_ids=` only when it is above 0), `base_rung=`, `warning=` (relay it). Continue.
 
 Do not read plan contents to the user yet.
 
@@ -88,18 +90,19 @@ Read `notes.tsv`, `groups.tsv`, `plan.tsv`, `adapt.tsv`, and each `notes/<id>.md
 
 Sort every offered note:
 
+- **Snoozed** (`snoozed=yes`, the last column of `notes.tsv`: they skipped it earlier and its text has not changed): *not listed, not asked.* Decide it `decline` (a declined group: a path only it covers is `keep-mine`). If it shares a group with a note you are asking about, ask only about the others and still decide the snoozed one `decline`. The engine never snoozes a safety note, so this never meets Rule 8. Their number is `snoozed=`. When it is above 0, the digest says, exactly once: "You skipped N improvement(s) earlier; run `/update-loom revisit` to see them again." (N is the number; say "1 improvement" when it is 1.) Say nothing about it when `snoozed=0`.
 - **Safety** (`safety=true`): *listed, not asked.* Say "will be applied; this one closes a safety hole and cannot be skipped." A group that contains any safety note is applied as a whole and listed.
 - **Blocked** (`blocked` is a note id), non-safety: *shown, not asked.* "Waiting on <blocker title>, which is not being applied." Decide it `decline` later.
-- **Blocked, safety note:** never `decline` it (the engine refuses). If the blocker is itself an offered note, it is no longer optional: ask once, *Take it (needed by a safety fix)* (recommended) / *Stop the update*, naming both titles; on *Take it* the blocker is `apply`. If the blocker was declined or held earlier (the ledger), say so plainly, suggest running again with `--revisit` or stopping, and stop unless the user chooses to re-plan with `--revisit`.
-- **Needs a decision** (asked): a note whose group has at least one plan row with `proposed=hold` or class `two-way` for a path it touches. This is the only thing that makes a note "needs a decision". Overlap groups are one unit: ask once for the whole group, naming every member's title.
+- **Blocked, safety note:** never `decline` it (the engine refuses). If the blocker is itself an offered note, it is no longer optional: ask once, *Take it (needed by a safety fix)* (recommended) / *Stop the update*, naming both titles; on *Take it* the blocker is `apply`. If the blocker was declined or held earlier (the ledger), say so plainly, suggest `/update-loom revisit` or stopping, and stop unless the user chooses to re-plan that way (add `--revisit` to `--plan`).
+- **Needs a decision** (asked): a note whose group has at least one plan row with `proposed=hold` or class `two-way` for a path it touches, or a note with `declined-before=yes` and `snoozed=no`. These two are the only things that make a note "needs a decision". Overlap groups are one unit: ask once for the whole group, naming every member's title.
   - Normal group: *Take this update* (recommended) / *Keep mine as it is*.
   - `project-data` note: *Adapt my file* / *Leave it (final)* — this is the user's own file that LogicLoom does not ship; leaving it is permanent.
-  - `declined-before=yes` (they skipped it earlier and its text changed): one line, *Still skip* (recommended) / *Take it now*.
+  - `declined-before=yes` with `snoozed=no` (they skipped it earlier, and either its text changed or this is a revisit): one line, *Still skip* (recommended) / *Take it now*. Asked even when the note would otherwise be Clean.
   - The `_unnoted` group (changes no improvement covers) is **not asked here**: the reviewer has not run yet. It stays pending and is asked in Step 6, after the reviewer, using the reviewer's bullets.
 - **Relaxes** (a note whose frontmatter has `relaxes:`; safety or not): ask a separate question per note, quoting each `relaxes:` entry verbatim and saying in plain words what it weakens (for example "lets this command run without asking"). For a non-safety note the options are *Take it, including this change* / *Keep mine as it is*; Keep mine means the whole note is declined (`decline`), and any path that only it covers is `keep-mine`. For a safety note, which cannot be declined, also quote the note's stated reason (its `purpose` and `## What changed and why`) and the options are *Take it* / *Stop the update*; Stop the update ends the run with nothing applied (no `decline` row is ever written for a safety note). Never fold this into a group question.
-- **Clean** (everything else — non-safety notes whose files the user never changed, `untouched=yes`, or that merge cleanly). A note whose touched paths are all `merged-clean` (proposed `apply`), `add`, `take` or otherwise `apply` is Clean even when `untouched=no`: *listed, applied under the final yes*, with an opt-out. Show them as one list and add a question "Take all of these?" *Take all* (recommended) / *Take all except…* (then ask which ones, by title). An opted-out note is decided `decline`.
+- **Clean** (everything else — non-safety notes whose files the user never changed, `untouched=yes`, or that merge cleanly). A note whose touched paths are all `merged-clean` (proposed `apply`), `add`, `take` or otherwise `apply` is Clean even when `untouched=no`: *listed, applied under the final yes*, with an opt-out. Show them as one list and add a question "Take all of these?" *Take all* (recommended) / *Take all except…* (then ask which ones, by title). An opted-out note is decided `decline` (`decline-final` when its `check` column is `none`: see the rule below).
 
-Batch the questions into as few AskUserQuestion calls as the tool allows (up to four questions per call; if it caps lower, ask in consecutive rounds). Each question: 2 to 4 options, your recommendation first and marked "(Recommended)". Record which groups are approved and which are declined. A declined group's non-safety notes are decided `decline` (or `decline-final` for a `project-data` note, or a note whose `check` column is `none`, when the user chose to leave it).
+Batch the questions into as few AskUserQuestion calls as the tool allows (up to four questions per call; if it caps lower, ask in consecutive rounds). Each question: 2 to 4 options, your recommendation first and marked "(Recommended)". Record which groups are approved and which are declined. A declined group's non-safety notes are decided `decline`, except two kinds that are decided `decline-final`: a `project-data` note the user chose to leave, and EVERY declined note whose `check` column is `none` (never plain `decline`: there is nothing to re-test and the engine never offers it again, so it is permanent).
 
 ## Step 4: Adapt
 
@@ -167,7 +170,7 @@ Then, for each row that really changed:
 Present, in this order and in plain words:
 
 1. **What is new** (the clean improvements, one sentence each).
-2. **Kept as you made it** (declined, or `keep-mine`).
+2. **Kept as you made it** (declined, skipped earlier, or `keep-mine`): each declined improvement by its title, never by its files. Add one line, "To take any of them later, run `/update-loom revisit`.", for the `decline` ones only, and name the `decline-final` ones (project-data notes and notes with no check) as permanent ("cannot be revisited"), as in Step 10.
 3. **Adapted** (one sentence per file, from each adapter's `adapted:` line).
 4. **Held back** (from the reviewer's `## Held` and your own holds), each with both options named. Never a safety-covered path.
 5. **Blocked** items, with the blocker.
@@ -187,8 +190,8 @@ Write `<state>/decisions.tsv` with Bash `printf` (real tab characters; one row p
 `note:<id>` TAB one of `apply | acknowledge | decline | decline-final`
 - approved group, or safety → `apply`.
 - advisory note that only needs to be told to the user (nothing to write) → `acknowledge`.
-- declined group, opted-out clean note, relaxes note the user kept, or non-safety blocked note → `decline`. Never for a safety note, blocked or not (the engine refuses; see Rule 8).
-- `decline-final` only for a `project-data` note, or a note whose `check` is `none`, when the user chose to leave it.
+- declined group, opted-out clean note, relaxes note the user kept, snoozed note (Step 3), or non-safety blocked note → `decline`. Never for a safety note, blocked or not (the engine refuses; see Rule 8).
+- `decline-final` for a `project-data` note the user chose to leave, and for EVERY note whose `check` is `none` that you would otherwise decide `decline`, whatever the reason (user choice, opt-out, relaxes kept, blocked): decided `decline-final`, never plain `decline`. The engine accepts `decline-final` only for those two kinds and never re-offers a note with no check, so plain `decline` is for a note that has a check.
 - If `groups.tsv` has `_unnoted`: `note:_unnoted` TAB `apply` or `decline`, from the Step 6 answer.
 
 **Path rows** — `<path>` TAB `apply | take-theirs | keep-mine | hold | adapted`, plus TAB `informed=yes` for `take-theirs` on a safety row:
@@ -237,6 +240,8 @@ Use exactly one of these outcomes, in plain words:
 - **Stopped** — nothing landed: the user stopped, declined the merge (`abandoned`), or `result=reverted` (the update was put back because a check failed; give the `detail=`).
 
 **`result=reverted-failed`** is its own message: "I am pausing here and I need your help. The update was undone as far as I could, but I could not confirm every file came back. Nothing has been rewound or deleted. Your safety tag is `<pre_update_tag>`; the mismatched files are `<mismatched>`." Ask them to look; do not run any further git command yourself.
+
+After **Updated** or **held back**, when any note was decided `decline` or `decline-final` (the ones skipped earlier included), add **Kept as you made it**: each such improvement by its title. For the `decline` ones (they have a check), add one line: "To take any of them later, run `/update-loom revisit`." Then name the `decline-final` ones apart, with the project-data notes (the user's own file) and every note with no check: "<titles> are permanent and cannot be revisited." Never mention `/update-loom revisit` for these, and never put them in the revisit line. Say nothing about declines when none were made or when the update stopped (a stopped update records none).
 
 After **Updated** or **held back**: tell the user the update is committed locally on their current branch and **has not been pushed**; they run `/git-push` when ready. Suggest starting a fresh session so new commands and agents load. Mention `/update-loom undo` reverses exactly this update.
 

@@ -26,7 +26,7 @@ lands as one commit on your current branch, and `/update-loom undo` reverses it.
 ```
 /update-loom            # check for and apply an update
 /update-loom undo       # reverse the newest update (or name an update id)
-/update-loom --revisit  # re-ask about improvements you skipped earlier
+/update-loom revisit    # re-ask about improvements you skipped earlier
 ```
 
 Coming from `/update-framework` on a 6.x copy? Run that command once; if the new
