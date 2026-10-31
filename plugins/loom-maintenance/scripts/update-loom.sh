@@ -46,6 +46,11 @@
 #                                  (so --plan prints snoozed=0 and offers it again)
 #   --channel template|adopted     settles an ambiguous detection; refused when the
 #                                  detection is unambiguous and disagrees
+#   --no-record                    --finish only (a usage error with any other subcommand):
+#                                  clears the retry state of a staged commit that has landed
+#                                  (it is an ancestor of HEAD) whose .applied record is
+#                                  genuinely absent -- not merely unreadable. The post-landing
+#                                  checks do NOT run; the output says so. Refused otherwise.
 #
 # Contract: stdout is key=value lines (or one verdict line first); an unexpected
 # problem prints `error <sentence>` and exits 1; usage errors exit 2. stdin is never
@@ -100,6 +105,8 @@ Usage: update-loom.sh [--upstream-url URL --i-am-pointing-at-a-fork] [--channel 
                         build the update commit in a detached worktree (never touches your tree)
   --abandon             drop a staged update: remove the worktree, keep the tag
   --finish              after you landed the staged commit: smoke the live tree, revert on failure
+  --finish --no-record  a landed staged commit whose .applied record is genuinely absent: clear the
+                        retry state WITHOUT the post-landing checks (refused in every other state)
   --undo [<update-id>]  reverse one recorded update (default: the newest) from any clone
   --help                this text
 ULUSAGEEOF
@@ -110,6 +117,7 @@ OPT_URL=
 OPT_CHANNEL=
 OPT_FORK=0
 OPT_REVISIT=0
+OPT_NORECORD=0
 ul_n=$#
 while [ "$ul_n" -gt 0 ]; do
   ul_a=$1; shift; ul_n=$((ul_n - 1))
@@ -123,6 +131,7 @@ while [ "$ul_n" -gt 0 ]; do
       if [ "$ul_a" = --upstream-url ]; then OPT_URL=$ul_v; else OPT_CHANNEL=$ul_v; fi;;
     --i-am-pointing-at-a-fork) OPT_FORK=1;;
     --revisit) OPT_REVISIT=1;;
+    --no-record) OPT_NORECORD=1;;
     *) set -- "$@" "$ul_a";;
   esac
 done
@@ -140,6 +149,10 @@ esac
 if [ -n "$OPT_URL" ] && [ "$OPT_FORK" != 1 ]; then
   echo "error --upstream-url needs --i-am-pointing-at-a-fork"
   exit 1
+fi
+if [ "$OPT_NORECORD" = 1 ] && [ "$cmd" != --finish ]; then
+  echo "error --no-record goes only with --finish"
+  exit 2
 fi
 case $OPT_CHANNEL in
   ''|template|adopted) ;;
@@ -814,9 +827,12 @@ state_dir_safe() {
 
 HEALED=
 LOCK_LIVE=
+HEAL_CLEANED=
 
 # Clears what a stage that was killed mid-run leaves behind: a stage.lock whose pid is
-# gone, and the detached worktree. A live lock is left alone (returns 1, LOCK_LIVE=pid).
+# gone, the detached worktree, and a stage.info that no staged marker and no worktree
+# belongs to any more (HEAL_CLEANED=stage.info says so). A live lock is left alone
+# (returns 1, LOCK_LIVE=pid).
 # Without `force`, the worktree is kept whenever `staged` exists: --stage writes that
 # file last, so a staged commit is complete and waiting to land, and the worktree is
 # what keeps it reachable until the merge (a dead lock beside it only means the stage
@@ -826,6 +842,7 @@ heal_stale() { # [force]
   hs_force=${1:-}
   HEALED=
   LOCK_LIVE=
+  HEAL_CLEANED=
   hs_lk=$state/stage.lock
   if [ -f "$hs_lk" ]; then
     hs_pid=$(sed -n '1p' "$hs_lk" 2>/dev/null | tr -d ' \t\r\n')
@@ -856,6 +873,14 @@ heal_stale() { # [force]
   if [ -n "$hs_reg" ]; then
     git -C "$root" worktree prune >/dev/null 2>&1
     HEALED=yes
+  fi
+  # no staged marker and no worktree left: a stage.info is an orphan (stage.info is written
+  # after `staged` and removed before it, so it never legitimately outlives it)
+  if [ ! -e "$state/staged" ] && [ ! -L "$state/staged" ] && { [ -f "$state/stage.info" ] || [ -L "$state/stage.info" ]; } && ! stg_wt_leftover; then
+    if rm -f "$state/stage.info" 2>/dev/null && [ ! -e "$state/stage.info" ] && [ ! -L "$state/stage.info" ]; then
+      HEAL_CLEANED=stage.info
+      HEALED=yes
+    fi
   fi
   return 0
 }
@@ -1522,9 +1547,55 @@ cg_fp() { # FILE LABEL : one `LABEL cksum size path` line for a regular file
 
 # The write bits each path had BEFORE the lock are recorded (`ls -ld`, which reads the same on
 # macOS and Linux) so the unlock puts back exactly those: a backup that was read-only stays
-# read-only. CG_MODES is a temp file of `UGO path` lines (UGO = three of w/- for user, group,
-# other). A forced unlock after a killed run has no list and falls back to adding u+w.
+# read-only. CG_MODES is a file of `UGO path` lines (UGO = three of w/- for user, group,
+# other). It is state/lock-modes, created and filled BEFORE the first chmod, so a run killed
+# with SIGKILL (no trap runs) leaves the record beside the damage: the forced unlock in
+# heal_stale reads that file, puts back exactly those modes and deletes it. With no such
+# file a forced unlock restores nothing it cannot prove it changed -- it warns when a backup
+# looks read-only -- instead of a blanket chmod that would make a deliberately read-only
+# backup writable. (When the state directory cannot hold the file, a temp file is used and
+# only the in-process restore is available.)
 CG_MODES=
+CG_PERSIST=0
+
+cg_restore_list() { # FILE : put back every mode the list recorded
+  while IFS= read -r cu_l; do
+    cu_b=${cu_l%% *}; cu_p=${cu_l#* }
+    # a list is a record this tool wrote, but a damaged one must not steer a chmod: the
+    # mode field is exactly three w/- characters and the path lies inside the state directory
+    case $cu_b in
+      [w-][w-][w-]) ;;
+      *) printf 'warning=skipped a malformed line in the permission record %s\n' "$1"; continue;;
+    esac
+    case $cu_p in
+      */../*|*/..) cu_p= ;;
+      "$state"/*) ;;
+      *) cu_p= ;;
+    esac
+    if [ -z "$cu_p" ]; then printf 'warning=skipped a line in the permission record %s that names a path outside %s\n' "$1" "$state"; continue; fi
+    [ ! -L "$cu_p" ] && [ -e "$cu_p" ] || continue
+    cu_s=
+    for cu_i in 1 2 3; do
+      case $cu_i in 1) cu_w=u;; 2) cu_w=g;; 3) cu_w=o;; esac
+      cu_c=$(printf '%s' "$cu_b" | cut -c"$cu_i")
+      if [ "$cu_c" = w ]; then cu_s=${cu_s:+$cu_s,}$cu_w+w; else cu_s=${cu_s:+$cu_s,}$cu_w-w; fi
+    done
+    chmod "$cu_s" "$cu_p" 2>/dev/null || printf 'warning=could not restore the permissions of %s\n' "$cu_p"
+  done < "$1"
+}
+
+cg_unproven() { # a forced unlock with no persisted list: say what looks read-only, change nothing
+  cu_ro=
+  if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then
+    cu_ro=$(find "$state/mine" ! -type l ! -perm -200 -print 2>/dev/null | sed -n '1p')
+  fi
+  if [ -z "$cu_ro" ] && [ -f "$state/last-smoke.log" ] && [ ! -L "$state/last-smoke.log" ] && [ ! -w "$state/last-smoke.log" ]; then
+    cu_ro=$state/last-smoke.log
+  fi
+  [ -n "$cu_ro" ] || return 0
+  printf 'warning=%s is read-only and a killed run may have left it so, but no permission record (%s/lock-modes) exists to restore it from, so nothing was changed; make it writable yourself if you did not mean it to be read-only\n' "$cu_ro" "$state"
+  return 0
+}
 
 cg_record() { # PATH : append `UGO path` for one real file or directory (never a symlink)
   # Returns 1 when the mode could not be read or written down: a path whose mode is not
@@ -1541,14 +1612,28 @@ cg_record() { # PATH : append `UGO path` for one real file or directory (never a
 }
 
 cg_lock() { # read-only for the customer's backups and the smoke log while a check runs
-  CG_MODES=$(ul_mktemp) || exit 1
+  # a list left behind by a run that was killed holds the modes to put back: restore them
+  # before this lock starts a new list over the top of it
+  if [ -f "$state/lock-modes" ] && [ ! -L "$state/lock-modes" ]; then
+    if [ -s "$state/lock-modes" ]; then cg_restore_list "$state/lock-modes"; fi
+    rm -f "$state/lock-modes"
+  fi
+  CG_PERSIST=0
+  if [ -d "$state" ] && [ ! -L "$state" ] && ( : > "$state/lock-modes" ) 2>/dev/null; then
+    CG_MODES=$state/lock-modes
+    CG_PERSIST=1
+  else
+    CG_MODES=$(ul_mktemp) || exit 1
+  fi
   cl_list=$(ul_mktemp) || exit 1
   # The marker comes BEFORE the first chmod: a signal that lands inside a chmod -R (the
   # EXIT trap runs for INT and TERM) must find the lock held and put the modes back.
   CG_LOCKED=1
   if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then
     # every mode is written down BEFORE anything is changed; one that cannot be means this
-    # tree is left as it is, and the customer is told
+    # tree is left as it is, and the customer is told. One limit: `find -print` splits a file
+    # name that contains a newline into two lines, so such a name is not recorded as it is
+    # (its pieces name no real path and the restore skips them) and its mode is not put back.
     cl_bad=
     if find "$state/mine" -print > "$cl_list" 2>/dev/null; then
       while IFS= read -r cl_p <&3; do
@@ -1577,30 +1662,22 @@ cg_unlock() { # idempotent; also called from the EXIT trap and from heal_stale (
     if [ -n "${CG_MODES:-}" ]; then
       # this process locked: put back exactly the modes it wrote down (an empty list
       # means the signal came before anything was changed, so there is nothing to undo)
-      if [ -s "$CG_MODES" ]; then
-        while IFS= read -r cu_l; do
-          cu_b=${cu_l%% *}; cu_p=${cu_l#* }
-          [ ! -L "$cu_p" ] && [ -e "$cu_p" ] || continue
-          cu_s=
-          for cu_i in 1 2 3; do
-            case $cu_i in 1) cu_w=u;; 2) cu_w=g;; 3) cu_w=o;; esac
-            cu_c=$(printf '%s' "$cu_b" | cut -c"$cu_i")
-            if [ "$cu_c" = w ]; then cu_s=${cu_s:+$cu_s,}$cu_w+w; else cu_s=${cu_s:+$cu_s,}$cu_w-w; fi
-          done
-          chmod "$cu_s" "$cu_p" 2>/dev/null || printf 'warning=could not restore the permissions of %s\n' "$cu_p"
-        done < "$CG_MODES"
-      fi
-    else
-      # a forced unlock after a killed run: no list, so add the owner's write bit back
-      if [ -d "$state/mine" ] && [ ! -L "$state/mine" ]; then
-        chmod -R u+w "$state/mine" 2>/dev/null || printf 'warning=could not restore write permission under %s\n' "$state/mine"
-      fi
-      if [ -f "$state/last-smoke.log" ] && [ ! -L "$state/last-smoke.log" ]; then
-        chmod u+w "$state/last-smoke.log" 2>/dev/null || printf 'warning=could not restore write permission on %s\n' "$state/last-smoke.log"
+      if [ -s "$CG_MODES" ]; then cg_restore_list "$CG_MODES"; fi
+      if [ "$CG_PERSIST" = 1 ]; then rm -f "$CG_MODES"; fi
+    elif [ "${1:-}" = force ]; then
+      # a forced unlock after a killed run: the persisted list says exactly what was
+      # changed. With no list nothing can be proven, so nothing is changed.
+      cu_lm=$state/lock-modes
+      if [ -f "$cu_lm" ] && [ ! -L "$cu_lm" ]; then
+        if [ -s "$cu_lm" ]; then cg_restore_list "$cu_lm"; fi
+        rm -f "$cu_lm"
+      else
+        cg_unproven
       fi
     fi
     CG_LOCKED=0
     CG_MODES=
+    CG_PERSIST=0
   fi
   return 0
 }
@@ -2501,6 +2578,7 @@ cmd_status() {
   printf 'ledger_rows=%s\n' "$(ledger_row_count)"
   printf 'copy_mode=%s\n' "$(ul_copy_mode "$root")"
   if [ "$HEALED" = yes ]; then printf 'healed=yes\n'; fi
+  if [ -n "$HEAL_CLEANED" ]; then printf 'cleaned=%s\n' "$HEAL_CLEANED"; fi
   if [ -n "$LOCK_LIVE" ]; then printf 'lock=held pid=%s\n' "$LOCK_LIVE"; fi
   return 0
 }
@@ -3063,7 +3141,22 @@ stg_ledger_emit() {
   git -C "$root" show "HEAD:$UL_LEDGER" > "$se_t" 2>/dev/null || : > "$se_t"
   if [ -s "$se_t" ] && [ -n "$(tail -c 1 "$se_t")" ]; then printf '\n' >> "$se_t"; fi
   se_d=$(date -u +%Y-%m-%d)
-  awk -F'\t' -v up="$STG_UP" -v d="$se_d" '{ printf "%s\t%s\t%s\t%s\t%s\n", $1, $2, $3, up, d }' "$ST_LR" >> "$se_t"
+  # A note decided `decline` whose latest ledger row (the last row for its id, # lines and
+  # blanks ignored, exactly as the readers take it) is already `declined` with the SAME note
+  # blob adds nothing: the row would only repeat what is recorded, with a newer upstream
+  # sha and date, so the ledger would grow by one row per snoozed note on every update. A
+  # different blob or a different outcome still writes its row. A blob of `-` means the text
+  # could not be read, so two of them prove nothing equal: that row is always written.
+  se_p=$(ul_mktemp) || exit 1
+  cp "$se_t" "$se_p"
+  awk -F'\t' -v up="$STG_UP" -v d="$se_d" -v prev="$se_p" '
+    FILENAME == prev {
+      if ($0 ~ /^[ \t]*#/ || $0 ~ /^[ \t]*$/) next
+      lo[$1] = $2; lb[$1] = $3
+      next
+    }
+    ($2 == "declined") && $3 != "-" && ($1 in lo) && lo[$1] == "declined" && lb[$1] == $3 { next }
+    { printf "%s\t%s\t%s\t%s\t%s\n", $1, $2, $3, up, d }' "$se_p" "$ST_LR" >> "$se_t"
   sed_o=$(write_path "$STG_WT" "$UL_LEDGER" "$se_t" 100644) || stg_abort write "${sed_o#error }"
 }
 
@@ -3504,14 +3597,17 @@ cmd_stage() { # DECISIONS-FILE
 
 cmd_abandon() {
   if ! heal_stale; then stg_pre "another update is staging (pid $LOCK_LIVE)"; fi
+  ab_cl=$HEAL_CLEANED
   if [ ! -f "$state/staged" ]; then
     heal_stale force || :
+    if [ -n "$HEAL_CLEANED" ]; then ab_cl=$HEAL_CLEANED; fi
     if stg_wt_leftover; then
       # an orphan worktree (no `staged`) that the clean-up could not remove is not "nothing staged"
       printf 'result=abandon-incomplete reason=%s\n' "a leftover staging worktree at $state/wt could not be removed (is the folder read-only, or is git unable to prune it?); fix that and run --abandon again"
       exit 1
     fi
     printf 'result=nothing-staged\n'
+    if [ -n "$ab_cl" ]; then printf 'cleaned=%s\n' "$ab_cl"; fi
     return 0
   fi
   ab_sha=$(staged_value)
@@ -3863,14 +3959,53 @@ fin_prepare() { # COMMIT
 fin_read_failed() {
   fu_log "git could not read the staged commit's record; staged and stage.info are kept"
   printf 'result=record-read-failed staged=%s head=%s\n' "$FI_SHA" "$FI_HEAD"
-  printf 'note=git could not read the staged commit'"'"'s .applied record; staged and stage.info are kept, so run --finish again\n'
+  printf 'note=git could not read the staged commit'"'"'s .applied record; staged and stage.info are kept, so run --finish again (--finish --no-record is refused while git cannot read the record; it is only for a record that is genuinely absent)\n'
   exit 1
+}
+
+# --finish --no-record: the way out for a staged commit that landed (it is an ancestor of
+# HEAD) but carries no .applied record, which --finish cannot smoke, --abandon refuses
+# (it landed) and --undo cannot find (no id). Allowed ONLY when git READ the commit and
+# the record is absent; a read failure is not "absent". It clears the retry state exactly
+# as a finished update does, says plainly that the post-landing checks did not run, and
+# prints the pre-update tag (unknown when stage.info is gone) with the warning that --undo
+# cannot reach this update.
+fin_no_record() {
+  case $FI_KIND in
+    none) ud_refuse "nothing is staged, so there is nothing to clear";;
+    notlanded) ud_refuse "the staged commit has not landed on your branch; land it, or run --abandon";;
+  esac
+  nr_rdfail=0
+  nr_rec=$(fu_rec_path "$FI_SHA") || nr_rdfail=1
+  if [ "$nr_rdfail" = 1 ]; then
+    ud_refuse "git could not read the staged commit, so it cannot be confirmed that its .applied record is absent; staged and stage.info are kept, run --finish --no-record again"
+  fi
+  if [ -n "$nr_rec" ]; then
+    ud_refuse "the staged commit has its .applied record ($nr_rec); run --finish without --no-record so the post-landing checks run"
+  fi
+  fu_log "=== finish --no-record $(date -u +%Y-%m-%dT%H:%M:%SZ) commit=$FI_SHA head=$FI_HEAD: no .applied record, the post-landing checks did not run"
+  # the tag is read before the state goes (as cmd_abandon does): it is the only handle left
+  # on the pre-update tree, because --undo finds an update by its record and this has none
+  nr_tag=$(sed -n 's/^tag=//p' "$state/stage.info" 2>/dev/null | sed -n '1p')
+  fu_clear_state || :
+  printf 'result=cleared-without-record staged=%s tag=%s\n' "$FI_SHA" "${nr_tag:-unknown}"
+  printf 'note=the staged commit carries no .applied record, so the post-landing checks did NOT run; run sh plugins/loom-maintenance/scripts/updates-checks.sh to check the tree yourself. --undo will not find this update (a bare --undo would undo the PREVIOUS one); the way back is git revert %s, or the tag above\n' "$FI_SHA"
+  fu_cleanup_line
+  if [ -n "$FU_CLEAN" ]; then exit 1; fi
+  return 0
 }
 
 cmd_finish() {
   if [ "$#" -ne 0 ]; then echo "error --finish takes no arguments"; exit 2; fi
   state_dir_safe || stg_pre "the update state directory is, or sits under, a symlink; refusing to use it"
   if ! heal_stale; then stg_pre "another update is staging (pid $LOCK_LIVE)"; fi
+  if [ "$OPT_NORECORD" = 1 ]; then
+    # no smoke runs, so the dirty-tree gate does not apply; take the lock, read the state it protects
+    lock_acquire keep || stg_pre "another update is staging"
+    fin_look
+    fin_no_record
+    return 0
+  fi
   # ---- a first, read-only look: the answers that need no lock and change nothing
   fin_look
   case $FI_KIND in
@@ -3892,7 +4027,7 @@ cmd_finish() {
   fi_sha=$FI_SHA
   fin_prepare "$fi_sha"
   if [ "$fi_rdfail" = 1 ]; then fin_read_failed; fi
-  [ -n "$fi_rec" ] || stg_pre "the staged commit carries no .applied record"
+  [ -n "$fi_rec" ] || stg_pre "the staged commit carries no .applied record, so the post-landing checks cannot run; if you accept that, --finish --no-record clears the staged state (the checks are skipped)"
   { [ -n "$fi_uid" ] && [ -n "$fi_up" ]; } || stg_pre "the staged commit's .applied record could not be read from git"
   fu_log "=== finish $(date -u +%Y-%m-%dT%H:%M:%SZ) commit=$fi_sha tag=$fi_tag update_id=$fi_uid"
   if fin_smoke "$fi_sha" "$fi_rec" "$fi_up"; then
