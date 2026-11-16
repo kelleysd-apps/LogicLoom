@@ -61,7 +61,7 @@ When ADOPTED:
 - **Step 7 (maintainer CI / CI methodology)** — **never remove or touch
   anything under `.github/`** (unchanged); instead **offer** the CI
   methodology templates — install, adapt, or decline. See that step.
-- **Step 7b (`.brain/` scaffold)** and **Step 7c (backlog dashboard)** — as
+- **Step 7b (`.cortex/` scaffold)** and **Step 7c (backlog dashboard)** — as
   written; both apply the same way to a template clone and an adopted repo.
 - **Step 8 (report)** — say it was an adopted repo and name what was skipped
   or offered.
@@ -178,7 +178,7 @@ Write the answer to `.logic-loom/config/memory-backend.conf`, key `memory_backen
 
 | `memory_backend` | One line |
 |---|---|
-| `repo` | `.brain/memory/` — in-tree and versioned, so lessons travel with the code, survive a machine change, and are readable by any tool with filesystem access. Stripped at template release, so a cloner never inherits anyone's lessons. **Recommended, and the shipped default.** This project's own vault: self-contained, no link to anyone else's. |
+| `repo` | `.cortex/memory/` — in-tree and versioned, so lessons travel with the code, survive a machine change, and are readable by any tool with filesystem access. Stripped at template release, so a cloner never inherits anyone's lessons. **Recommended, and the shipped default.** This project's own vault: self-contained, no link to anyone else's. |
 | `project` | `$HOME/.claude/projects/<slug>/memory/` — per machine, outside the repo, never committed, invisible to anything that is not Claude Code. Where `/retro` wrote historically. |
 
 The question exists because the destination used to be hardcoded, in prose,
@@ -229,7 +229,7 @@ that is correct and expected, not a case to route around.
 **Question 2 — "Run the distillation routine on a schedule, or invoke `/distill` by hand?"**
 This question does two things, and neither is scaffolding.
 
-- **By hand** (or declines entirely): scaffold NOTHING. `.brain/` keeps its
+- **By hand** (or declines entirely): scaffold NOTHING. `.cortex/` keeps its
   single `README.md`, no `raw/`, `wiki/`, `index/` or `memory/` directory is
   created, `check-brain-record.sh` runs in CI and passes vacuously, and the
   preflight advisory stays silent. A layer is created the first time there is
@@ -251,7 +251,7 @@ customer with no distillation habit adopts it the first time captures pile up
 and one line of advisory text mentions the command exists — not because
 initialization made them answer a question about a workflow they have not
 started yet. Honest limit: nothing in the repo can verify a schedule exists;
-the age of the newest `.brain/DISTILL-LOG.md` entry is the only evidence, and
+the age of the newest `.cortex/DISTILL-LOG.md` entry is the only evidence, and
 the advisory reports it honestly.
 
 ### Step 2: Customize Constitution
@@ -378,12 +378,12 @@ the correct, complete outcome, not a partial state.
 
 Full detail and the exact offer text: `initialize-project.md` § Step 4f.
 
-### Step 7b: Scaffold `.brain/`
+### Step 7b: Scaffold `.cortex/`
 
 Same offer, never create unprompted shape as VISION.md. Ask whether to create
-`.brain/raw/{research,exploration,reviews,reports,retro,archive}/`,
+`.cortex/raw/{research,exploration,reviews,reports,retro,archive}/`,
 `wiki/{concepts,decisions}/`, `index/`, and `memory/` (only when
-`memory_backend = repo`) now, or keep `.brain/` README-only. Idempotency: skip
+`memory_backend = repo`) now, or keep `.cortex/` README-only. Idempotency: skip
 if `raw/`, `wiki/`, or `index/` already exist. Full detail:
 `initialize-project.md` § Step 4g.
 

@@ -112,24 +112,24 @@ harness-dev-specific, so it carries a `stub:` entry in
 
 ### Adopter parity — structure ships, our data does not
 
-- [x] LOOM-0048 — `.brain/` structure never reaches an npm adopter, and onboarding assumes it did `status:done`
+- [x] LOOM-0048 — `.cortex/` structure never reaches an npm adopter, and onboarding assumes it did `status:done`
       Raised 2026-08-31 from a structural audit of both distribution channels.
-      A TEMPLATE CLONE gets `.brain/README.md`, stubbed from
+      A TEMPLATE CLONE gets `.cortex/README.md`, stubbed from
       `.logic-loom/templates/brain-readme-template.md` by the strip manifest —
       structure ships, our data does not, which is correct. An NPM ADOPTER gets
-      nothing: `payload-manifest.txt` carries `exclude: .brain` wholesale.
+      nothing: `payload-manifest.txt` carries `exclude: .cortex` wholesale.
       This is not only a gap, it is a BROKEN REFERENCE:
-      `initialize-project.md:200` instructs the agent that "`.brain/` keeps just
+      `initialize-project.md:200` instructs the agent that "`.cortex/` keeps just
       its `README.md`" — a file the npm path never installs. Verified absent in
       kori-beta after a clean 393-file install of logicloom@6.6.1.
-      DONE 2026-08-31. The fix needed BOTH `include: .brain/README.md` and the
-      removal of `exclude: .brain` — the design doc first said only the second
+      DONE 2026-08-31. The fix needed BOTH `include: .cortex/README.md` and the
+      removal of `exclude: .cortex` — the design doc first said only the second
       was required, which would have shipped nothing, because the copier selects
       a path only when an include matches it. Verified against the real
       assembler on the v6.6.2 tag: 276 files before, 277 after, exactly one
-      `.brain` path, byte-identical to `brain-readme-template.md`, zero
+      `.cortex` path, byte-identical to `brain-readme-template.md`, zero
       references to our work. Three assertions added and mutation-verified,
-      including one that fails if anyone ever includes `.brain/wiki` or similar.
+      including one that fails if anyone ever includes `.cortex/wiki` or similar.
       ROOT CAUSE, and the thing to check on every future exclusion: because the
       payload builds from an already-sanitized tree, an `exclude:` on a path the
       strip manifest STUBS throws away safe structure. Two of the four `stub:`
@@ -210,7 +210,7 @@ harness-dev-specific, so it carries a `stub:` entry in
       constitution, agents, MCP/keys/upstream, remove-maintainer-CI, validate.
       DONE 2026-09-01, last of the parity block as planned. Step 4f went from
       "SKIP ENTIRELY" to "never touch .github/, offer the templates instead";
-      new steps 4g (.brain/ scaffold offer) and 4h (dashboard build offer, which
+      new steps 4g (.cortex/ scaffold offer) and 4h (dashboard build offer, which
       also offers to set `repo` in project.conf and carries the explicit warning
       never to derive it from `git remote`). Each follows the offer-never-create
       shape step 1.5 already uses for VISION.md.
@@ -352,7 +352,7 @@ item is done, and say so here.
       DONE 2026-09-01 for the "dead everywhere" class — 7 citations across 6
       files. The git-push worked example now names the real
       `git-push-workflow/SKILL.md`; the three `.logic-loom/memory/MEMORY.md`
-      citations were repointed at real `.brain/memory/` files under the current
+      citations were repointed at real `.cortex/memory/` files under the current
       `repo` backend; genuinely absent references were removed with the claims
       that depended on them. Every corrected path verified to exist.
       STILL OPEN, deliberately: the structural half — nothing link-checks `.docs/`

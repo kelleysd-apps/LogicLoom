@@ -519,7 +519,7 @@ function uninstallProcedure(receipt) {
     // (CLAUDE.md: `existed` is always true, since apply.js never creates one —
     // so its kind only ever distinguishes cosmetic whitespace-only vs. content).
     preMergeState: preMergeState,
-    notRemovedByThis: 'Nothing under .brain/, features/, specs/ or artifacts/ that YOU ' +
+    notRemovedByThis: 'Nothing under .cortex/, features/, specs/ or artifacts/ that YOU ' +
       'created is named above; this tool never wrote it. Content you added inside a ' +
       'directory we created is likewise yours — check before you remove the directory.'
   };

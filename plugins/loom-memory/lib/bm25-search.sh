@@ -338,13 +338,13 @@ backend_search() {
     fi
 
     # Determine scope filter paths (for filtering results). In session scope we
-    # restrict to the working/recall tiers: specs, .docs, .brain/wiki/ (the
+    # restrict to the working/recall tiers: specs, .docs, .cortex/wiki/ (the
     # distilled-knowledge tier /distill promotes captures into — LOOM-0063,
     # a fixed in-repo path searched regardless of memory_backend), the
     # features/ SUMMARY files (retro.md, plan-review.md, prd.md,
     # sprints/**/result.md — never raw exploration/ dumps), and the home
     # retro-memory dir where /retro writes.
-    # Note: .brain/wiki/*.md is already swept into the index by
+    # Note: .cortex/wiki/*.md is already swept into the index by
     # _bm25_find_indexable_files (it excludes only .git/node_modules/
     # .loom-memory-index/vendor), so global scope (no scope_pattern) already
     # searches it; this pattern is what makes session scope see it too.

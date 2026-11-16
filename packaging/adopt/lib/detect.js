@@ -468,7 +468,7 @@ const AGENT_CONFIG_PATHS = [
 const CLAUDE_SUBDIRS = ['hooks', 'commands', 'agents', 'skills', 'rules', 'context', 'policies', 'schemas', 'plugins'];
 
 const MEMORY_CANDIDATES = [
-  '.brain/memory',
+  '.cortex/memory',
   '.brain',
   '.logic-loom/memory',
   '.claude/memory',

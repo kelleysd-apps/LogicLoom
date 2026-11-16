@@ -57,7 +57,7 @@ below are not optional polish; they are the boundary.
    In CLI mode it runs under the provider's read-only sandbox (see Mode B) and
    may NOT write or mutate the workspace.
 4. **Writes only its own report.** The only filesystem write this skill performs
-   is the findings artifact (`.brain/raw/reviews/.../` or the caller-supplied
+   is the findings artifact (`.cortex/raw/reviews/.../` or the caller-supplied
    `--out` path). It never writes into repo source.
 5. **Fail-open, never phantom-gate.** If the chosen provider's key is missing or
    its CLI is absent, do NOT hard-fail the review. Emit `overall_verdict:
@@ -227,16 +227,16 @@ boundary) and stops an external model's false positive from halting the pipeline
 
 Write `<out>/cross-check-report.md` (and `<out>/findings.json` with the raw
 object). Default `<out>` is
-`.brain/raw/reviews/YYYYMMDD-HHMMSS-<scope-slug>/` — this is a **capture**:
-`.brain/raw/` holds immutable evidence, and `check-brain-record.sh` (CI,
+`.cortex/raw/reviews/YYYYMMDD-HHMMSS-<scope-slug>/` — this is a **capture**:
+`.cortex/raw/` holds immutable evidence, and `check-brain-record.sh` (CI,
 fail-closed) requires every `*.md` under it to carry parseable capture
 frontmatter. `cross-check-report.md` therefore opens with that frontmatter,
 before its `# Cross-Check Report` heading, as shown below.
 
 This is the clean first move because `.docs/cross-check/` was never
-gitignored — this output was already tracked. Moving it under `.brain/raw/`
+gitignored — this output was already tracked. Moving it under `.cortex/raw/`
 changes *where* it lives, not *whether* it is committed. It picks up one new
-property for free: `.brain/raw` is a wholesale strip entry in
+property for free: `.cortex/raw` is a wholesale strip entry in
 `.logic-loom/scripts/bash/template-strip-manifest.txt`, so this output no
 longer reaches the published template, which it previously did.
 
@@ -247,7 +247,7 @@ capture in its own right.
 
 A caller-supplied `--out` (from `/review-team` or `/plan-review`, folding this
 slot into their own artifact tree) is **not** a capture and needs no capture
-frontmatter — the record gate only walks `.brain/raw/`, and a caller-supplied
+frontmatter — the record gate only walks `.cortex/raw/`, and a caller-supplied
 path is by definition somewhere else.
 
 ```markdown
@@ -297,7 +297,7 @@ status: unprocessed
 - `--focus <area>` (optional): bias the adversary (e.g. `security`,
   `concurrency`, `spec-deviation`).
 - `--out <path>` (optional): write the report here instead of the default
-  `.brain/raw/reviews/...` dir. Callers (`/review-team`, `/plan-review`) pass
+  `.cortex/raw/reviews/...` dir. Callers (`/review-team`, `/plan-review`) pass
   this to fold the slot into their own artifact tree — a caller-supplied
   `--out` is not a capture and carries no capture frontmatter.
 

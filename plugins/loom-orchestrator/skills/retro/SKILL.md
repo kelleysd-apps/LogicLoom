@@ -132,13 +132,13 @@ one line each; feature-specific trivia stays in `retro.md` only.
 
    | `memory_backend` | Resolves to |
    |---|---|
-   | `repo` | `<repo>/.brain/memory/` — in-tree and versioned; travels with the code, survives a machine change, stripped at template release. **THE DEFAULT.** |
+   | `repo` | `<repo>/.cortex/memory/` — in-tree and versioned; travels with the code, survives a machine change, stripped at template release. **THE DEFAULT.** |
    | `project` | `$HOME/.claude/projects/<slug>/memory/` — per-machine, outside the repo, never committed. `<slug>` is the repo path with `/` replaced by `-`, the convention Claude Code uses. |
 
-   The default is now `repo` (`.brain/memory/`), because a retrospective's
+   The default is now `repo` (`.cortex/memory/`), because a retrospective's
    lessons are project knowledge: they should travel with the code, survive a
    machine change, be reviewable in a diff, and be readable by any tool with
-   filesystem access. `.brain/memory/` is stripped at template release, so a
+   filesystem access. `.cortex/memory/` is stripped at template release, so a
    cloner never inherits anyone's lessons.
 
    Resolution is a pure function of `(env, conf)` — with no explicit setting
@@ -284,7 +284,7 @@ file and skips the memory write rather than duplicating it.
 **Memory write target:** resolved, never hardcoded —
 `$(bash .logic-loom/scripts/bash/resolve-memory-backend.sh --ensure)/retro_<feature>_<YYYY-MM-DD>.md`.
 Under the shipped default (`memory_backend = repo`) that is
-`<repo>/.brain/memory/`, in-tree and stripped at template release. See
+`<repo>/.cortex/memory/`, in-tree and stripped at template release. See
 `.logic-loom/config/memory-backend.conf` for the `repo` / `project` choice
 and its rationale. Inspect the resolution with
 `resolve-memory-backend.sh --explain`. The memory file contains only the

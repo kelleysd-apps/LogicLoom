@@ -52,7 +52,7 @@ echo ""
 # in any shipped tree — and plugin-tests.yml runs this suite as a CI step, which
 # tests/contract/test_shipped_gates_vs_strip.sh executes against a freshly
 # stripped tree and requires to exit 0. Same shape and same reason as
-# check-brain-record.sh, which is vacuously green on a README-only .brain/: a
+# check-brain-record.sh, which is vacuously green on a README-only .cortex/: a
 # live gate, not a dead one.
 #
 # The teeth are kept by the TRACKED test. Absent-and-untracked (a stripped tree,
@@ -253,24 +253,24 @@ assert "the note warns publish-adopt.yml needs its own setup-node" \
   "grep -q 'setup-node' \"$MANIFEST\""
 echo ""
 
-echo "── .brain/README.md ships: structure travels, content does not ──"
-# The adopter got NOTHING under .brain/ because it was excluded "defensively as
-# our record" — but the strip manifest had already reduced .brain/ to a stubbed
+echo "── .cortex/README.md ships: structure travels, content does not ──"
+# The adopter got NOTHING under .cortex/ because it was excluded "defensively as
+# our record" — but the strip manifest had already reduced .cortex/ to a stubbed
 # README before the payload ever saw the tree, so the exclusion threw away safe
-# STRUCTURE. Meanwhile initialize-project.md instructs the agent that ".brain/
+# STRUCTURE. Meanwhile initialize-project.md instructs the agent that ".cortex/
 # keeps just its README.md", a file the npm path never installed.
 #
 # BOTH lines are asserted because removing the exclusion alone ships nothing:
 # the copier selects a path only when an `include:` matches it, and no include
-# covered .brain. Verified against the real assembler — 276 files before, 277
+# covered .cortex. Verified against the real assembler — 276 files before, 277
 # after.
-assert ".brain/README.md is explicitly included in the payload" \
+assert ".cortex/README.md is explicitly included in the payload" \
   "grep -qE '^include:[[:space:]]+\.brain/README\.md[[:space:]]*$' \"$MANIFEST\""
-assert "...and .brain is NOT excluded, which would beat that include" \
+assert "...and .cortex is NOT excluded, which would beat that include" \
   "! grep -qE '^exclude:[[:space:]]+\.brain[[:space:]]*$' \"$MANIFEST\""
 # The content must stay ours. Only the README may be named; a future include of
 # raw/, wiki/, index/ or memory/ would ship a knowledge base to a stranger.
-assert "no .brain path other than README.md is included" \
+assert "no .cortex path other than README.md is included" \
   "! grep -E '^include:[[:space:]]+\.brain/' \"$MANIFEST\" | grep -qv 'README\.md'"
 echo ""
 
@@ -290,7 +290,7 @@ assert "the exclusion carries its reason, so nobody deletes it as redundant" \
 echo ""
 
 echo "── artifacts/ ships: structure travels, content does not (LOOM-0049) ──"
-# Same shape as the .brain/README.md block above, and for the identical reason:
+# Same shape as the .cortex/README.md block above, and for the identical reason:
 # BOTH halves are required. Removing the exclusion alone ships nothing (the
 # copier selects a path only when an include: matches it); the include alone
 # would select nothing if template-strip-manifest.txt still removed the whole

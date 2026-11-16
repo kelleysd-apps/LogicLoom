@@ -22,7 +22,7 @@
 # WHAT THE PAYLOAD IS BUILT FROM
 #   A tag on the PUBLIC `main` (research § 3, PRE-4) — i.e. an ALREADY-SANITIZED
 #   tree. Everything template-strip-manifest.txt removes is therefore already
-#   gone before this manifest is applied: .brain/ is README-only, artifacts/ and
+#   gone before this manifest is applied: .cortex/ is README-only, artifacts/ and
 #   packaging/ do not exist, VISION.md / todos.md / backlog.md are stubs, the
 #   release scripts are stripped. Entries below that name an already-stripped
 #   path are DEFENSIVE — they cost nothing and they survive a change of source.
@@ -206,16 +206,16 @@ include: .sdd-sync-ref
 # "See Also" list as the per-feature folder convention, so shipping the .gitkeep
 # alone ships a dangling reference. The per-feature CONTENT under features/ is
 # ours and is excluded below.
-# .brain/README.md — the project knowledge layer's CONTRACT, not its content.
+# .cortex/README.md — the project knowledge layer's CONTRACT, not its content.
 # Same shape as features/ and specs/ directly below: the structure ships, the
-# content does not. The tag carries exactly one .brain path (README.md, stubbed
+# content does not. The tag carries exactly one .cortex path (README.md, stubbed
 # by the strip manifest from brain-readme-template.md); raw/, wiki/, index/,
 # memory/ and DISTILL-LOG.md are strip entries and are absent from the tag, so
 # they cannot leak through this line.
-# Without this include the adopter got NOTHING under .brain/, while
-# initialize-project.md:200 instructs the agent that ".brain/ keeps just its
+# Without this include the adopter got NOTHING under .cortex/, while
+# initialize-project.md:200 instructs the agent that ".cortex/ keeps just its
 # README.md" — the command reasoned about a file the npm path never installed.
-include: .brain/README.md
+include: .cortex/README.md
 include: features/.gitkeep
 include: features/README.md
 include: specs/.gitkeep
@@ -224,7 +224,7 @@ exclude: features/*/
 exclude: specs/*/
 
 # .logic-loom/domain-briefs/README.md and .gitkeep (LOOM-0053) — same shape as
-# .brain/README.md and features/specs directly above: the CONVENTION ships (what
+# .cortex/README.md and features/specs directly above: the CONVENTION ships (what
 # a project overlay is, how it composes with the shipped stack-neutral briefs),
 # the CONTENT does not (no overlay files exist in this repo — it has none of its
 # own, being the harness itself). DEFENSIVE, not load-bearing today: `include:
@@ -238,8 +238,8 @@ exclude: specs/*/
 # reviewer instead of just going quiet.
 
 # artifacts/README.md and artifacts/.gitkeep — the CONVENTION ships (LOOM-0049),
-# same shape as .brain/README.md and features/specs above. Requires BOTH halves,
-# same lesson as .brain: template-strip-manifest.txt used to remove `artifacts`
+# same shape as .cortex/README.md and features/specs above. Requires BOTH halves,
+# same lesson as .cortex: template-strip-manifest.txt used to remove `artifacts`
 # WHOLESALE, so an `include:` here would have selected nothing from the tag tree
 # until that manifest was changed to name our own three artifact pages
 # individually instead (see its own comment for the full reasoning and the
@@ -344,7 +344,7 @@ merge: .gitignore :: append-marked-harness-block
 # that file is an obligation an adopter must have loaded; the rest is reference
 # (which already ships under .docs/) or FACTS ABOUT THIS REPO that are actively
 # WRONG in someone else's — our version stamp, our parsed plugin table, our
-# branch topology, our `.brain/` history, `/update-framework` and `.sdd-sync-ref`
+# branch topology, our `.cortex/` history, `/update-framework` and `.sdd-sync-ref`
 # (clone-path machinery an npm adopter never touches, exactly as PRE-13 says of
 # /initialize-project). Copy-then-subtract leaves those in until someone notices.
 # So the rules below were AUTHORED for an adopter's repo, in the second person,
@@ -501,9 +501,9 @@ exclude: VISION.md
 exclude: CHANGELOG.md
 
 # --- EXCLUDED: OUR RECORD (all already stripped at release; defensive) -------
-# .brain is NOT excluded. It was, defensively, and that threw away safe
+# .cortex is NOT excluded. It was, defensively, and that threw away safe
 # structure: an `exclude:` beats an `include:`, and the strip manifest had
-# already reduced .brain/ to a stubbed README before the payload ever saw it.
+# already reduced .cortex/ to a stubbed README before the payload ever saw it.
 # The include above ships that README and nothing else.
 #
 # artifacts is NOT excluded either (LOOM-0049), for the identical reason: a
@@ -511,7 +511,7 @@ exclude: CHANGELOG.md
 # `include: artifacts/.gitkeep` / `include: artifacts/README.md` rows above and
 # ship nothing, repeating the exact LOOM-0048 mistake one section down in the
 # same file. The three artifact pages that are actually ours are excluded
-# individually, immediately above, the same shape `.brain/`'s per-child strip-
+# individually, immediately above, the same shape `.cortex/`'s per-child strip-
 # manifest entries use — and matches what the strip manifest already does one
 # layer earlier, so a path either of them removed can never reach a customer.
 exclude: packaging

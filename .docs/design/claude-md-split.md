@@ -135,7 +135,7 @@ the lever away.
 | 610-623 | Naming conventions | REFERENCE | `.docs/policies/file-structure-policy.md` — already the cited source |
 | 624-633 | Task hierarchy | REFERENCE | `.docs/` |
 | 634-644 | Task tool rules (CRITICAL) | OBLIGATION-ALWAYS | **Ships** |
-| 645-729 | Project Knowledge Layer `.brain/` (85 lines) | REFERENCE + NARRATIVE | `.brain/README.md` — named in the text as the contract. Most of this block is provenance ("the default changed", "considered and declined") |
+| 645-729 | Project Knowledge Layer `.cortex/` (85 lines) | REFERENCE + NARRATIVE | `.cortex/README.md` — named in the text as the contract. Most of this block is provenance ("the default changed", "considered and declined") |
 | 730-750 | AI Model Selection | OBLIGATION-ALWAYS (top 6 lines) + REFERENCE (tier table) | Ship the "select by tier keyword, never a pinned string" rule; the table is `models.conf` |
 | 751-781 | Orchestrator + worker ladder | FACT | Drop from payload. Names `.claude/agents/*.md` files the payload does not install |
 | 782-791 | Distribution & Cloner Support | FACT | Drop. `/update-framework` and `.sdd-sync-ref` are clone-path, not adopt-path |
@@ -150,7 +150,7 @@ analysis turns on, and it is why §5 recommends authoring rather than splitting:
 you cannot get from 860 lines to 196 by moving section boundaries around — the
 remaining 664 lines have to be *not written* for the new audience, and most of
 them are not merely surplus but false in an adopter's repo (our version stamp,
-our plugin table, our branch topology, our `.brain/` history).
+our plugin table, our branch topology, our `.cortex/` history).
 
 ---
 
@@ -315,7 +315,7 @@ Three findings force this, in order of weight:
    file is a good way to get two halves; it is a bad way to get one-fifth. The
    other 664 lines are not surplus — a large fraction is *wrong* in an adopter's
    repo: our version stamp, our parsed plugin table, our branch topology, the
-   `.brain/` default-change history, `/update-framework` and `.sdd-sync-ref`
+   `.cortex/` default-change history, `/update-framework` and `.sdd-sync-ref`
    (clone-path machinery an npm adopter never touches, exactly as PRE-13 says of
    `/initialize-project`). Copy-then-subtract leaves those in until someone
    notices. **Authoring ~200 lines for a stranger's repo is less work, and less
@@ -342,7 +342,7 @@ Three findings force this, in order of weight:
 
 Everything classified REFERENCE reaches the adopter already: `.docs/policies/`
 and `.docs/architecture/` are `include:` rows today, `features/README.md` and
-`.brain/README.md` ship with their trees. Nothing is lost — it stops being
+`.cortex/README.md` ship with their trees. Nothing is lost — it stops being
 *loaded*, which is the entire point.
 
 **Why `packaging/`, not this repo's `.claude/rules/`.** If the authored files
@@ -387,7 +387,7 @@ cheap, high-confidence moves — in descending value per unit of risk:
 3. **Move 297-345 (amendments doctrine, 49 lines) to `.docs/`**, leaving the
    three-line rule *"read `amendments.md` if it exists; mandates are additive
    only."* The section says of itself that nothing loads it.
-4. **Move 645-729 (`.brain/`, 85 lines) to `.brain/README.md`**, which the text
+4. **Move 645-729 (`.cortex/`, 85 lines) to `.cortex/README.md`**, which the text
    already names as the contract. Leave the three-signal table and the
    protected-paths sentence.
 5. **Convert the three OBLIGATION-SCOPED blocks to `paths:` rules** — only after
@@ -418,7 +418,7 @@ are Phase 2 and may be dropped entirely.
 | 4 | Delete CLAUDE.md 827-843 | `npm test` green; `bump-version.sh --dry-run` still finds the footer | `git revert` |
 | 5 | Upgrade Claude Code past v2.1.206; run `/doctor`'s trim check; record its proposal beside this document | A written proposal to compare against §1 | n/a |
 | 6 | Move the directory-structure block to `.docs/architecture/`; edit the two `test_backlog_dashboard.sh` greps to point at the new path | Suite green; `build-graph-bridge.sh` still emits edges for the moved content | `git revert` |
-| 7 | Move the amendments doctrine and the `.brain/` narrative, one commit each | Suite green after each | `git revert` |
+| 7 | Move the amendments doctrine and the `.cortex/` narrative, one commit each | Suite green after each | `git revert` |
 | 8 | Add `InstructionsLoaded` logging; run a week; only then convert the three scoped blocks to `paths:` rules | Log shows each rule firing on its file class and not otherwise | `git revert` |
 
 ---

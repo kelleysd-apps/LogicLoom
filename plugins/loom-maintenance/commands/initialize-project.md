@@ -51,7 +51,7 @@ actually live in this repo, and `uninstall` is the removal procedure.
 | 3 · Agents | as written | as written |
 | 4 · MCP / keys / upstream | as written | as written, except: their root `CLAUDE.md` is **theirs**. Do not edit or create it. The harness registry installed as `.logic-loom/AGENTS.md`, not root `AGENTS.md` |
 | 4f · Maintainer CI / CI methodology | remove the five maintainer-only workflows, as written | **Never remove anything (nothing there is ours) — instead OFFER the CI methodology templates: install, adapt, or decline** |
-| 4g · `.brain/` scaffold | as written | as written |
+| 4g · `.cortex/` scaffold | as written | as written |
 | 4h · `artifacts/` + dashboard | as written | as written |
 | 5–6 · Validate + report | as written | as written; say in the report that this was an adopted repo and which steps were skipped |
 
@@ -179,7 +179,7 @@ Ask two questions, once, in order. Full detail lives in the
 `project-initialization` skill; this is the short version.
 
 1. **Where should durable cross-session memory be written?** Offer two named
-   backends — `repo` (`.brain/memory/`, in-tree and versioned, so lessons
+   backends — `repo` (`.cortex/memory/`, in-tree and versioned, so lessons
    travel with the code and survive a machine change; stripped at template
    release, **recommended, and the shipped default**) and `project`
    (`$HOME/.claude/projects/<slug>/memory/`, per machine, outside the repo,
@@ -201,7 +201,7 @@ Ask two questions, once, in order. Full detail lives in the
    prompts for approval. Writing the answer here will prompt; expect that,
    don't route around it.
 2. **Run distillation on a schedule, or by hand?** By hand (or declined):
-   scaffold nothing — `.brain/` keeps just its `README.md` until there is
+   scaffold nothing — `.cortex/` keeps just its `README.md` until there is
    something to put in it. Schedule: **print**
    `.logic-loom/templates/distill-schedule-prompt.md` and tell the user to
    install it themselves via `/schedule` or their own cron — **do not
@@ -347,40 +347,40 @@ doesn't want it.
 State in the Step 6 report which templates (if any) were installed, and if
 none, that the offer was declined or not asked.
 
-### Step 4g: Scaffold `.brain/` (offer, never create unprompted)
+### Step 4g: Scaffold `.cortex/` (offer, never create unprompted)
 
-The adopted/cloned repo ships `.brain/` holding only `README.md` — the
+The adopted/cloned repo ships `.cortex/` holding only `README.md` — the
 project-knowledge-layer contract, no content. Ask once, the same shape as
 Step 1.5's VISION.md offer:
 
-> "Create the working layers now — `.brain/raw/`, `wiki/`, `index/`,
-> `memory/` — or keep `.brain/` README-only until you have something to put
+> "Create the working layers now — `.cortex/raw/`, `wiki/`, `index/`,
+> `memory/` — or keep `.cortex/` README-only until you have something to put
 > in it?"
 
-Idempotency (Principle IV): if any of `.brain/raw/`, `.brain/wiki/`,
-`.brain/index/` already exist, the layer is already scaffolded — say so and
+Idempotency (Principle IV): if any of `.cortex/raw/`, `.cortex/wiki/`,
+`.cortex/index/` already exist, the layer is already scaffolded — say so and
 skip; do not overwrite or re-ask.
 
-If yes, create the structure `.brain/README.md` itself documents (§ "The
+If yes, create the structure `.cortex/README.md` itself documents (§ "The
 layers"):
 
 ```bash
-mkdir -p .brain/raw/{research,exploration,reviews,reports,retro,archive}
-mkdir -p .brain/wiki/{concepts,decisions}
-mkdir -p .brain/index
+mkdir -p .cortex/raw/{research,exploration,reviews,reports,retro,archive}
+mkdir -p .cortex/wiki/{concepts,decisions}
+mkdir -p .cortex/index
 # memory/ only if memory_backend = repo (Step 1.8's answer) — project backend
 # keeps memory outside the repo entirely, so an empty in-repo memory/ would
 # be dead structure nothing ever writes to.
 ```
 
-Do **not** create `.brain/memory/` when Step 1.8 resolved `memory_backend` to
+Do **not** create `.cortex/memory/` when Step 1.8 resolved `memory_backend` to
 `project` — that backend's whole point is memory living outside the repo, at
 `$HOME/.claude/projects/<slug>/memory/`; an unused sibling directory in the
 repo would just be confusing. Do not create `DISTILL-LOG.md` here either —
 `/distill` creates it on its own first run, and an empty log with no entries
 would misstate "a pass has run" before one ever has.
 
-If declined: leave `.brain/` exactly as shipped — `README.md` only. This is
+If declined: leave `.cortex/` exactly as shipped — `README.md` only. This is
 the documented default state, not a partial setup.
 
 ### Step 4h: Build the First Backlog Dashboard (offer, never create unprompted)
@@ -436,7 +436,7 @@ Show: VISION.md scaffolded/seeded (or skipped if author-filled), the approval
 posture chosen (and any refused lines), the memory backend chosen and whether
 distillation is by hand or a schedule prompt was printed, the maintainer-only
 CI workflows removed (TEMPLATE CLONE) or which CI methodology templates were
-installed if any (ADOPTED), whether `.brain/` was scaffolded beyond its
+installed if any (ADOPTED), whether `.cortex/` was scaffolded beyond its
 README, whether the first backlog dashboard was built and whether `repo` was
 set in `project.conf`, customizations applied, agents created, MCP servers
 recommended, next steps.

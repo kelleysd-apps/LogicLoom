@@ -293,9 +293,9 @@ shipped as of v6.1.0):
 ## 14. References
 
 - Anthropic, "How we built our multi-agent harness." See
-  `.brain/memory/reference_anthropic_harness_design.md` for indexed notes.
+  `.cortex/memory/reference_anthropic_harness_design.md` for indexed notes.
 - Garry Tan / gstack — gstack cross-comparison. See
-  `.brain/memory/reference_gstack_research.md`.
+  `.cortex/memory/reference_gstack_research.md`.
 - arxiv 2511.00330 — Sherlock (deterministic replay).
 - arxiv 2512.01786 — Jury on Demand (query-type-driven judge selection).
 - arxiv 2605.20563 — STORM (multi-writer write arbitration).

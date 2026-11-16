@@ -128,7 +128,7 @@ CHANGELOG.md            # the harness's own version history (v6.2 dev-loop, etc.
 # --- Repo-root `artifacts/`: the CONVENTION ships (documented in CLAUDE.md's
 #     directory structure and .docs/policies/file-structure-policy.md, and now
 #     in `artifacts/README.md` itself), the CONTENTS are ours. Same class as
-#     `.brain/` directly below: the structure travels, the content does not.
+#     `.cortex/` directly below: the structure travels, the content does not.
 #
 #     CHANGED FROM WHOLESALE (LOOM-0049). This directory used to be stripped
 #     wholesale — the whole directory, including any README, simply did not
@@ -136,11 +136,11 @@ CHANGELOG.md            # the harness's own version history (v6.2 dev-loop, etc.
 #     impossible to land: `packaging/adopt/payload-manifest.txt` builds from
 #     THIS ALREADY-STRIPPED TREE, so an `include: artifacts/README.md` in that
 #     manifest selects nothing when the strip manifest has already removed the
-#     whole directory. (Same root cause LOOM-0048 hit on `.brain/` — an
+#     whole directory. (Same root cause LOOM-0048 hit on `.cortex/` — an
 #     `exclude:` or, here, a wholesale directory strip, on a path the OTHER
 #     manifest wants to include throws away safe structure before that manifest
 #     ever runs.) So this entry now names its OWN content files individually —
-#     `.brain/`'s pattern exactly — and `artifacts/README.md` and
+#     `.cortex/`'s pattern exactly — and `artifacts/README.md` and
 #     `artifacts/.gitkeep`, being unlisted, ship.
 #
 #     Named individually, and why each one is ours:
@@ -170,7 +170,7 @@ CHANGELOG.md            # the harness's own version history (v6.2 dev-loop, etc.
 #     a future artifact we drop in `artifacts/` before there was a decision
 #     about it — a new hand-authored page here today ships to customers
 #     verbatim unless someone adds it to this list in the same change. That is
-#     the exact risk `.brain/`'s per-child list already accepts, for the same
+#     the exact risk `.cortex/`'s per-child list already accepts, for the same
 #     reason: the alternative (an exclude: for the whole directory) is what
 #     blocked the adopter-facing include from ever matching anything. Add a new
 #     LogicLoom-authored artifact here WHEN YOU ADD IT — do not rediscover this
@@ -184,13 +184,13 @@ artifacts/backlog-dashboard.html
 #     .docs/reports and artifacts/ above.
 #
 #     WHY EACH LINE, since a missing one ships the file verbatim:
-#       .brain/raw    — captures: our research output, our review verdicts, our
+#       .cortex/raw    — captures: our research output, our review verdicts, our
 #                       forensics. Instance documents, never a customer's.
-#       .brain/wiki   — our distillations. A wiki page cites raw sources that
+#       .cortex/wiki   — our distillations. A wiki page cites raw sources that
 #                       the line above removes, so shipping it would leave every
 #                       `sources:` entry dangling.
-#       .brain/index  — pointer entries naming OUR primaries at OUR paths.
-#       .brain/memory — only exists under `memory_backend = repo`, and then it
+#       .cortex/index  — pointer entries naming OUR primaries at OUR paths.
+#       .cortex/memory — only exists under `memory_backend = repo`, and then it
 #                       holds our retrospective lessons. Listed even though the
 #                       shipped default (`project`) never creates it: an entry
 #                       that matches nothing is free, and a customer inheriting
@@ -202,21 +202,21 @@ artifacts/backlog-dashboard.html
 #
 #     The README is STUBBED rather than stripped, because check-brain-record.sh
 #     and the /distill skill both point at it as the contract, and those SHIP.
-#     A cloner gets `.brain/` holding exactly one file, and creates a layer the
+#     A cloner gets `.cortex/` holding exactly one file, and creates a layer the
 #     first time they have something to put in it — the same treatment `web/`
 #     and `artifacts/` get.
 #
 #     The gate itself (.logic-loom/scripts/bash/check-brain-record.sh) is NOT
-#     stripped and is deliberately VACUOUS on a `.brain/` holding only the
+#     stripped and is deliberately VACUOUS on a `.cortex/` holding only the
 #     README: it runs green in a cloner's CI from day one and starts covering
 #     THEIR record the first time they have one. A live gate, not a dead one.
 #     tests/contract/test_shipped_gates_vs_strip.sh is what keeps that true. ---
-.brain/raw
-.brain/wiki
-.brain/index
-.brain/memory
-.brain/DISTILL-LOG.md
-stub: .brain/README.md :: .logic-loom/templates/brain-readme-template.md
+.cortex/raw
+.cortex/wiki
+.cortex/index
+.cortex/memory
+.cortex/DISTILL-LOG.md
+stub: .cortex/README.md :: .logic-loom/templates/brain-readme-template.md
 
 # --- GENERATED project-graph index (derived, repo-specific) ---
 #     .logic-loom/graph/graph-bridge.jsonl is a DERIVED index of THIS repo's
@@ -251,7 +251,7 @@ stub: .brain/README.md :: .logic-loom/templates/brain-readme-template.md
 #     WHOLESALE, and deliberately not `packaging/adopt/*` or a file list: the
 #     directory does not exist yet, and the point of the wholesale form is that
 #     it covers the files before anyone writes them. This is the same reasoning
-#     the `.brain/memory` entry above records — an entry that matches nothing is
+#     the `.cortex/memory` entry above records — an entry that matches nothing is
 #     free, and a maintainer tool reaching a customer is not. strip_entry()
 #     matches manifest globs against `git ls-files`, so until the directory is
 #     tracked this line strips nothing and prints nothing; the day it lands, it

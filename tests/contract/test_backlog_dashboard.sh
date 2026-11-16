@@ -445,7 +445,7 @@ assert "strip manifest exists" "[ -f '$MANIFEST' ]"
 # (payload-manifest.txt builds from THIS already-stripped tree, so an
 # `include: artifacts/README.md` there selects nothing if this manifest still
 # removes the whole directory). Each of our OWN artifact pages is now named
-# individually — the same shape .brain/'s per-child list already uses.
+# individually — the same shape .cortex/'s per-child list already uses.
 assert "manifest strips each of our own artifacts/ pages individually (LOOM-0049)" \
   "grep -qxF 'artifacts/harness-graph.html' '$MANIFEST' && grep -qxF 'artifacts/logicloom-vision.html' '$MANIFEST' && grep -qxF 'artifacts/backlog-dashboard.html' '$MANIFEST'"
 assert "the manifest entry carries its reason" \

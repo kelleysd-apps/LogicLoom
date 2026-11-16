@@ -2,13 +2,13 @@
 name: distillation-pass
 version: 0.1.0
 description: |
-  Promotes .brain/raw/ captures into .brain/wiki/ pages and appends one dated
-  entry to .brain/DISTILL-LOG.md on every run, including a zero-op run. Ported
+  Promotes .cortex/raw/ captures into .cortex/wiki/ pages and appends one dated
+  entry to .cortex/DISTILL-LOG.md on every run, including a zero-op run. Ported
   from a scheduled distillation pass, stripped of the two things that do not
   belong in a repo: a runner outside the harness's control, and unattended git.
   What survives is the contract — capture frontmatter, wiki page shape, four
   promotion outcomes, log grammar — because the contract is portable and the
-  invoker is not. The normative statement of that contract is .brain/README.md,
+  invoker is not. The normative statement of that contract is .cortex/README.md,
   which ships; read it first.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 triggers: ["distill", "distillation", "promote captures", "brain wiki"]
@@ -20,10 +20,10 @@ constitutional_principles: [IV, VI, VII]
 
 ## Overview
 
-`/distill` promotes `.brain/raw/` captures — the `status: unprocessed`
+`/distill` promotes `.cortex/raw/` captures — the `status: unprocessed`
 instance documents that `/research`, `/swarm explore`, `/review-team`, and
-`/cross-check` already redirect into `.brain/raw/<layer>/` — into durable
-`.brain/wiki/` pages, and appends one dated entry to `.brain/DISTILL-LOG.md`
+`/cross-check` already redirect into `.cortex/raw/<layer>/` — into durable
+`.cortex/wiki/` pages, and appends one dated entry to `.cortex/DISTILL-LOG.md`
 on every run, including a run that promotes nothing.
 
 This is a **prompt, not an engine**: no script parses a capture or writes a
@@ -41,7 +41,7 @@ whether invoked by hand or by that installed prompt.
 
 ## When to Use
 
-- Whenever `.brain/raw/` holds one or more `status: unprocessed` captures.
+- Whenever `.cortex/raw/` holds one or more `status: unprocessed` captures.
 - On a cadence the user chooses (by hand, or via a self-installed scheduled
   task) — there is no cross-repo scheduler and none is coming from this
   harness.
@@ -55,7 +55,7 @@ whether invoked by hand or by that installed prompt.
   finished in 60 days" become the same reading, and the second is normal — the
   signal would stop meaning anything, which is worse than not having one.
 
-  (`/retro` writing a `.brain/wiki/decisions/` page of its own is a separate,
+  (`/retro` writing a `.cortex/wiki/decisions/` page of its own is a separate,
   narrower idea and is **not built**. Nothing in this repo does it today.)
 
 ## The Contract
@@ -66,7 +66,7 @@ read the same frontmatter with none of this repo's code.
 
 ### Capture frontmatter
 
-Files under `.brain/raw/<layer>/*.md`. Layers: `research`, `exploration`,
+Files under `.cortex/raw/<layer>/*.md`. Layers: `research`, `exploration`,
 `reviews`, `reports`, `retro`, `archive`.
 
 ```yaml
@@ -83,7 +83,7 @@ status: unprocessed
 carry exactly one of:
 
 ```yaml
-distilled-into: <.brain/wiki/... path or [[slug]]>
+distilled-into: <.cortex/wiki/... path or [[slug]]>
 ```
 
 or
@@ -96,7 +96,7 @@ Never both, never neither.
 
 ### Wiki page frontmatter
 
-Files under `.brain/wiki/concepts/` or `.brain/wiki/decisions/`.
+Files under `.cortex/wiki/concepts/` or `.cortex/wiki/decisions/`.
 
 ```yaml
 ---
@@ -104,7 +104,7 @@ type: concept        # or: decision
 title: "..."
 date-updated: YYYY-MM-DD
 sources:
-  - .brain/raw/research/<file>.md
+  - .cortex/raw/research/<file>.md
 ---
 ```
 
@@ -120,7 +120,7 @@ Append at the **top**, directly under the H1, newest first:
 ## YYYY-MM-DD
 
 - run: /distill
-- scanned: N captures under .brain/raw/ (M unprocessed)
+- scanned: N captures under .cortex/raw/ (M unprocessed)
 - promoted: <raw path> -> <wiki path>
 - extended: <raw path> -> <wiki path>
 - discarded: <raw path> — <reason>
@@ -131,15 +131,15 @@ Append at the **top**, directly under the H1, newest first:
 Only `run:`, `scanned:`, and `result:` are mandatory — every run has all
 three, even a zero-op one. `promoted:` and `extended:` lines are the
 **promoted form** the gate checks: the path right of `->` must be an existing
-`.brain/wiki/` page. Omit `discarded:` / `contradiction:` lines entirely when
+`.cortex/wiki/` page. Omit `discarded:` / `contradiction:` lines entirely when
 there are none to log; do not emit an empty line for a bucket that had no
 entries.
 
 ## Procedure
 
-1. **Read `.brain/README.md`** for this repo's layer conventions. If it does
-   not exist, `.brain/` is not set up — stop and say so. Write nothing.
-2. **Enumerate captures**: every file under `.brain/raw/**/*.md`, skipping any
+1. **Read `.cortex/README.md`** for this repo's layer conventions. If it does
+   not exist, `.cortex/` is not set up — stop and say so. Write nothing.
+2. **Enumerate captures**: every file under `.cortex/raw/**/*.md`, skipping any
    `README.md`. For each, **parse the frontmatter block** and read the
    `status` key.
 
@@ -151,7 +151,7 @@ entries.
    didn't match. Parse the block; don't pattern-match a substring of it.
 3. **For each `status: unprocessed` capture, choose exactly one of four
    outcomes:**
-   - **Extend** an existing `.brain/wiki/` page — append to it, bump
+   - **Extend** an existing `.cortex/wiki/` page — append to it, bump
      `date-updated` — when the material is additive to something already
      there. **Search `wiki/` first.** A near-duplicate page created instead
      of an extension is the one-fact-one-file violation this layer exists to
@@ -208,14 +208,14 @@ frontmatter change, no wiki edit, no `DISTILL-LOG.md` append, no
   it removes the entire unattended-git failure mode the vault's own task
   spends three paragraphs mitigating.
 - **Delete a capture.** The port deliberately drops the vault's
-  delete-after-merge rule. `.brain/raw/` is stripped at template release
+  delete-after-merge rule. `.cortex/raw/` is stripped at template release
   (it never ships to a customer's public template line), so deleting a
   capture after distilling it would leave the *only* surviving copy of, say,
   a `/research` output as a paragraph inside a wiki page plus a blob in the
   private dev line's git history — a history the public template line never
   sees. That converts "does not ship" into "does not exist for anyone
   reading the public line," which is a strictly worse trade than keeping the
-  raw file. The honest cost of this choice: `.brain/raw/` grows without
+  raw file. The honest cost of this choice: `.cortex/raw/` grows without
   bound, `status` becomes the *only* thing separating pending from done, and
   a capture that lands with no `status` at all is invisible to this pass
   forever — which is exactly why check 1 of `check-brain-record.sh` exists.
@@ -225,23 +225,23 @@ frontmatter change, no wiki edit, no `DISTILL-LOG.md` append, no
 - **Auto-merge a contradiction.** Quote both sides into the log and leave
   both pages untouched. A human decides merges — there is no mechanism in
   this system, or the vault's, that makes that safe to automate.
-- **Write outside `.brain/`.** This pass's entire footprint is
-  `.brain/raw/**` (frontmatter only), `.brain/wiki/**`, and
-  `.brain/DISTILL-LOG.md`.
+- **Write outside `.cortex/`.** This pass's entire footprint is
+  `.cortex/raw/**` (frontmatter only), `.cortex/wiki/**`, and
+  `.cortex/DISTILL-LOG.md`.
 - **Touch `.logic-loom/memory/` or any external knowledge vault.** Those are
   different stores with different lifecycles and different strip decisions;
   bolting a second knowledge destination onto this pass is the same
   two-places-to-write failure this design otherwise avoids.
-- **Author or restamp a `.brain/index/` pointer entry.** A restamp is the
+- **Author or restamp a `.cortex/index/` pointer entry.** A restamp is the
   human act of having read the diff; an automated pass authoring or
   restamping one performs that same act without having done the reading it
-  certifies. This pass never touches `.brain/index/`.
+  certifies. This pass never touches `.cortex/index/`.
 
 ## Idempotency (Principle IV)
 
 A second run over an already-`processed` capture is a no-op: its `status` is
 not `unprocessed`, so step 3 never selects it, and nothing about it changes.
-Re-running `/distill` when nothing new has landed in `.brain/raw/` is safe and
+Re-running `/distill` when nothing new has landed in `.cortex/raw/` is safe and
 expected — it produces a `result: zero-op` log entry and nothing else.
 
 ## Health
@@ -271,7 +271,7 @@ project it serves. Three layers, three different lifespans:
 
 1. **The contract — portable, and the thing to protect.** Capture
    frontmatter, wiki page shape, the four promotion outcomes, the log entry
-   grammar — all of it lives here and in `.brain/README.md` as **prose and
+   grammar — all of it lives here and in `.cortex/README.md` as **prose and
    data, never as parsing logic**. A future centralized product reads the
    same frontmatter off the same files with none of this repo's code.
 2. **The invoker — replaceable, and expected to be replaced.** `/distill`
@@ -283,7 +283,7 @@ project it serves. Three layers, three different lifespans:
    day the invoker changes — it validates the record, not who wrote it.
 
 **The one discipline that keeps this true: no script may ever parse a
-`.brain/wiki/` page's body.** `check-brain-record.sh` reads frontmatter and
+`.cortex/wiki/` page's body.** `check-brain-record.sh` reads frontmatter and
 file existence only. The moment a gate depends on prose structure inside a
 wiki page, the contract stops being portable.
 
@@ -296,7 +296,7 @@ wiki page, the contract stops being portable.
   nothing.
 
 **Resolution rules:** none — the pass always operates over the whole of
-`.brain/raw/`, not a named feature or scope.
+`.cortex/raw/`, not a named feature or scope.
 
 **Idempotency:** safe to re-run at any cadence; a `processed` capture is
 never revisited, and a run with nothing to promote still appends a

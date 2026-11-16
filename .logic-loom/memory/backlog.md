@@ -1111,20 +1111,20 @@ lost, and so the next person hits the reasoning instead of re-deriving it.
       `project-graph/SKILL.md:57-58`. Those example strings need updating with
       the deletion, or the graph freshness gate will cite a path that is gone.
 
-- [x] LOOM-0063 — Memory retrieval never searches `.brain/wiki/`, so distilled decisions are unreachable `status:done`
-      RESOLVED 2026-09-08. `.brain/wiki/` added to the searched set in both
+- [x] LOOM-0063 — Memory retrieval never searches `.cortex/wiki/`, so distilled decisions are unreachable `status:done`
+      RESOLVED 2026-09-08. `.cortex/wiki/` added to the searched set in both
       backends, proven with a marker token found by each and then removed. Score
       saturation at keyword-backend.sh:171 confirmed in code but left alone.
       Filed 2026-09-04, verified: zero references to `brain/wiki` in either
       backend (`plugins/loom-memory/lib/keyword-backend.sh`,
       `plugins/loom-memory/lib/bm25-search.sh`).
-      `/distill` promotes captures into cited `.brain/wiki/` pages, and nothing
+      `/distill` promotes captures into cited `.cortex/wiki/` pages, and nothing
       on the automatic retrieval path ever reads them — the distillation pass
       writes to a shelf no query touches. The workflow also reports that scores
       saturate at 1.0 so `.docs/` hits fill every slot, and that the keyword path
       depends on GNU `timeout`, which stock macOS does not ship (silent empty
       result); both are plausible and were NOT independently verified here.
-      Fix is a direction, not a one-liner: add `.brain/wiki/` to the searched set
+      Fix is a direction, not a one-liner: add `.cortex/wiki/` to the searched set
       in both backends and break score ties by recency.
 
 - [ ] LOOM-0064 — A stale 1,180-file git worktree inside `.claude/` silently contaminates every grep-based audit `status:open`

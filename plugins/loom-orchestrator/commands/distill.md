@@ -1,6 +1,6 @@
 ---
 name: distill
-description: Distillation pass — promotes .brain/raw/ captures into .brain/wiki/ pages, appends one dated entry to .brain/DISTILL-LOG.md every run
+description: Distillation pass — promotes .cortex/raw/ captures into .cortex/wiki/ pages, appends one dated entry to .cortex/DISTILL-LOG.md every run
 model: opus
 ---
 
@@ -16,11 +16,11 @@ its procedure exactly. This is a prompt, not an engine — there is no script to
 invoke and no runner to spawn; the judgment happens in this single context.
 
 ### Step 2: Preflight
-Read `.brain/README.md`. If it does not exist, `.brain/` is not set up on this
+Read `.cortex/README.md`. If it does not exist, `.cortex/` is not set up on this
 repo — say so and stop without writing anything.
 
 ### Step 3: Run the pass
-Enumerate `.brain/raw/**/*.md` (skip any `README.md`) and parse each file's
+Enumerate `.cortex/raw/**/*.md` (skip any `README.md`) and parse each file's
 frontmatter block to read `status` — never grep for the literal string
 `status: unprocessed` (quoted and unquoted YAML both occur; the skill explains
 why this matters). For every `status: unprocessed` capture, choose exactly one
@@ -30,7 +30,7 @@ the wiki page's `sources:` before marking the capture `processed`. Never edit
 a capture's body. Never delete a capture. Never run git.
 
 ### Step 4: Log and verify
-Append one dated entry to `.brain/DISTILL-LOG.md` — always, including a
+Append one dated entry to `.cortex/DISTILL-LOG.md` — always, including a
 zero-op run. Then run
 `bash .logic-loom/scripts/bash/check-brain-record.sh` to confirm the record
 still holds, and print its result.
@@ -55,7 +55,7 @@ the files are the artifact.
 - `/distill --dry-run` — preview before committing to a run
 
 **Lifecycle position**: Independent of the swarm/SDD workflow loops. Runs
-whenever `.brain/raw/` has unprocessed captures — most often after
+whenever `.cortex/raw/` has unprocessed captures — most often after
 `/research`, `/swarm explore`, `/review-team`, or `/cross-check`, all of which
 redirect their outputs there. Idempotent — re-running over already-`processed`
 captures is a no-op.
