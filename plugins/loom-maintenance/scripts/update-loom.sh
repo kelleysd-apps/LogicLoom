@@ -324,7 +324,7 @@ harness = .claude/agents :: harness
 harness = .claude/policies :: harness
 harness = .claude/schemas :: harness
 harness = .sdd-sync-ref :: harness
-harness = .brain/README.md :: harness
+harness = .cortex/README.md :: harness
 harness = features/.gitkeep :: harness
 harness = features/README.md :: harness
 harness = specs/.gitkeep :: harness
@@ -3350,7 +3350,7 @@ stg_allowlist() { # WT -> 0 ok; else AL_BAD names the first path no note allows
 
 stg_tree_listing() { # REV-OR-WT TREE
   git -C "$1" ls-tree HEAD:"$2" 2>/dev/null | case $2 in
-    features|specs|.brain) awk -F'\t' '$2 != "README.md" && $2 != ".gitkeep"';;
+    features|specs|.cortex) awk -F'\t' '$2 != "README.md" && $2 != ".gitkeep"';;
     *) cat;;
   esac
 }

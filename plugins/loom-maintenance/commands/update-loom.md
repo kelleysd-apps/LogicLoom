@@ -19,7 +19,7 @@ lands as one commit on your current branch, and `/update-loom undo` reverses it.
 > the skill only talks to you and types the one visible landing command
 > (`git merge --ff-only <staged-sha>`, which the governance gate asks you to approve).
 > Nothing is ever pushed — run `/git-push` yourself when you are ready.
-> Your product code, `features/`, `specs/` and `.brain/` are never touched.
+> Your product code, `features/`, `specs/` and `.cortex/` are never touched.
 
 ## Usage
 

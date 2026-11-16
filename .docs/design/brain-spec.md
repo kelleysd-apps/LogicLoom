@@ -1,4 +1,4 @@
-# `.brain/` — design specification
+# `.cortex/` — design specification
 
 **Status:** design only. No repo file changed, no git mutation run.
 **Repo:** `/Users/bkelley/kelleysd-apps/LogicLoom` @ `dev-main`, v6.5.0.
@@ -6,9 +6,9 @@
 
 The premise, restated in the vault's own words: the vault's `projects/` rule is
 *"a project's own code/docs stay in its actual repo — link to it via the `repo`
-field, don't duplicate it into the vault."* `.brain/` is the same move one level
+field, don't duplicate it into the vault."* `.cortex/` is the same move one level
 down: **a document whose location is load-bearing stays where its reader expects
-it; `.brain/` holds a distilled, linked entry that points at it.** `.brain/` is
+it; `.cortex/` holds a distilled, linked entry that points at it.** `.cortex/` is
 the index of record. It is the storage of record only for documents nothing reads.
 
 ---
@@ -32,9 +32,9 @@ The two answers give four cells:
 | | **A: nothing parses it** | **A: something parses it** |
 |---|---|---|
 | **B: reusable convention** | Ships in place. `.docs/policies/`, `.docs/architecture/`, `features/README.md`, `.logic-loom/templates/` | Ships in place — it *is* machinery. `constitution.md`, `gate-policy.conf`, `template-strip-manifest.txt` |
-| **B: project-specific instance** | **`.brain/` — storage of record.** The file moves. | **`.brain/` — index of record.** The file does **not** move; `.brain/index/` holds a pointer entry. |
+| **B: project-specific instance** | **`.cortex/` — storage of record.** The file moves. | **`.cortex/` — index of record.** The file does **not** move; `.cortex/index/` holds a pointer entry. |
 
-`.brain/` owns the entire bottom row. What differs between the two bottom cells
+`.cortex/` owns the entire bottom row. What differs between the two bottom cells
 is only *whether the bytes move*. That is the whole design.
 
 **Why Test A comes first.** It is the one with a mechanical answer (`grep` for the
@@ -49,29 +49,29 @@ one whose wrong answer breaks a gate rather than merely misfiling a document.
 | `.docs/policies/*.md` (13 files) | no | convention | **ships in place** |
 | `.docs/references/**` | no | convention | **ships in place** |
 | `.docs/guides/{FRAMEWORK_SYNC,git-push,unified-specification}-guide.md` | no | convention | **ships in place** |
-| `.docs/guides/dev-main-template-split.md` | no | **instance** (our release runbook) | **→ `.brain/wiki/`** |
+| `.docs/guides/dev-main-template-split.md` | no | **instance** (our release runbook) | **→ `.cortex/wiki/`** |
 | `.docs/governance/{browser-*,hybrid-architecture}.md` | no | convention | **ships in place** |
-| `.docs/reports/**` | no | instance | **→ `.brain/raw/reports/`** |
-| `.docs/design/**` | no | instance (historical) | **→ `.brain/raw/design/`** |
-| `.docs/archive/**` | no | instance | **→ `.brain/raw/archive/`** |
-| `.docs/reviews/**` | no | instance | **→ `.brain/raw/reviews/`** |
-| `.docs/plans/`, `.docs/history/` | no | instance (empty, `.gitkeep`) | **→ `.brain/`; drop the stubs** |
+| `.docs/reports/**` | no | instance | **→ `.cortex/raw/reports/`** |
+| `.docs/design/**` | no | instance (historical) | **→ `.cortex/raw/design/`** |
+| `.docs/archive/**` | no | instance | **→ `.cortex/raw/archive/`** |
+| `.docs/reviews/**` | no | instance | **→ `.cortex/raw/reviews/`** |
+| `.docs/plans/`, `.docs/history/` | no | instance (empty, `.gitkeep`) | **→ `.cortex/`; drop the stubs** |
 | `.docs/memory/` (search-log telemetry) | yes (writer only) | instance | stays; runtime, gitignored except `.gitkeep` |
-| `.docs/governance/audit/**` | no | instance | **→ `.brain/raw/audit/`** (or stay gitignored) |
+| `.docs/governance/audit/**` | no | instance | **→ `.cortex/raw/audit/`** (or stay gitignored) |
 | `.docs/agents/*/*/decisions/*.json` | yes (agent runtime) | instance | **stays** — runtime state, not a document |
-| `.logic-loom/plans/` | no | instance | **→ `.brain/wiki/`** |
+| `.logic-loom/plans/` | no | instance | **→ `.cortex/wiki/`** |
 | `.logic-loom/memory/constitution.md` | yes (preflight, tests) | convention | **ships in place** |
 | `.logic-loom/memory/{todos,backlog}.md` | **yes** — `lint-backlog.sh`, `build-backlog-index.sh` | instance | **stays; pointer entry** |
 | `.logic-loom/memory/amendments.md` | no (nothing loads it, by decision) | instance | **stays** — see §1.2 |
 | `.logic-loom/config/*.conf` | yes | convention | **ships in place** |
 | `features/<x>/plan.md` | **yes** — `freeze-write-scope.sh` (floor hook) | instance | **stays; pointer entry** |
-| `features/<x>/{vision,prd,plan-review,retro}.md` | no | instance | **→ `.brain/raw/`** — see §1.2 |
-| `features/<x>/exploration/`, `research/` | no | instance | **→ `.brain/raw/{exploration,research}/`** |
+| `features/<x>/{vision,prd,plan-review,retro}.md` | no | instance | **→ `.cortex/raw/`** — see §1.2 |
+| `features/<x>/exploration/`, `research/` | no | instance | **→ `.cortex/raw/{exploration,research}/`** |
 | `features/README.md` | no | convention | **ships in place** |
 | `specs/###/tasks.md` | **yes** — `validate-tasks.sh`, `/specification` | instance | **stays; pointer entry** |
 | `specs/###/{spec,plan}.md` | yes — `validate-spec.sh`, `validate-plan.sh` | instance | **stays; pointer entry** |
 | `artifacts/backlog-dashboard.html` | **yes** — `check-generated-freshness.sh` | instance, *generated* | **stays; pointer entry** |
-| `artifacts/{harness-graph,logicloom-vision}.html` | no | instance | **→ `.brain/wiki/`** (as HTML deliverables) |
+| `artifacts/{harness-graph,logicloom-vision}.html` | no | instance | **→ `.cortex/wiki/`** (as HTML deliverables) |
 | `.logic-loom/graph/graph-bridge.jsonl` | yes | instance, generated | **stays** — machine index, not a document |
 | root `CHANGELOG.md` | no | instance | **stays** — see §1.2 |
 | root `VISION.md`, `CLAUDE.md`, `AGENTS.md`, `README.md`, `START_HERE.md` | yes (graph corpus, tests) | convention w/ instance content | **stays** — see §1.2 |
@@ -97,7 +97,7 @@ Four, stated rather than special-cased.
    friction move in the whole migration.
 
 3. **Root `VISION.md` fails Test B in content and passes it in name.** The
-   manifest already resolves this with a stub. `.brain/` does not improve on
+   manifest already resolves this with a stub. `.cortex/` does not improve on
    that; it just leaves the existing stub rule in place. So one of the 28 rules
    the brain was supposed to absorb, it cannot.
 
@@ -116,7 +116,7 @@ Four, stated rather than special-cased.
 ## 2. Layout
 
 ```
-.brain/
+.cortex/
 ├── README.md                 # layer conventions — the ONLY file a cloner gets
 ├── raw/                      # immutable after capture; never edited in place
 │   ├── research/             # /research tribunal output
@@ -140,7 +140,7 @@ Four, stated rather than special-cased.
   isn't. `/research` and `/swarm explore` output is exactly this shape already.
 - `wiki/` pages **cite the `raw/` files they were distilled from** in a `sources:`
   frontmatter list, so a claim always has a checkable origin.
-- **One fact, one file.** A fact lives in exactly one `.brain/` page; everything
+- **One fact, one file.** A fact lives in exactly one `.cortex/` page; everything
   else links to it. This is the rule that makes the whole thing worth having, and
   the one nothing can enforce.
 - **`[[wikilinks]]` and relative `[md links](...)`** — because
@@ -153,8 +153,8 @@ Four, stated rather than special-cased.
 
 | Vault feature | Why not |
 |---|---|
-| `projects/` layer | `.brain/` *is* one project's knowledge base. A `projects/` layer inside it is a level of nesting with one child forever. |
-| **`memory/` layer** | **The strongest omission — see §7.3.** `_agent/memory/logicloom/` already exists in the vault with 22 files. Two memory stores for one subject is precisely the one-fact-one-file violation the vault exists to prevent. `.brain/README.md` points at the vault bucket instead. |
+| `projects/` layer | `.cortex/` *is* one project's knowledge base. A `projects/` layer inside it is a level of nesting with one child forever. |
+| **`memory/` layer** | **The strongest omission — see §7.3.** `_agent/memory/logicloom/` already exists in the vault with 22 files. Two memory stores for one subject is precisely the one-fact-one-file violation the vault exists to prevent. `.cortex/README.md` points at the vault bucket instead. |
 | Tags-not-folders + `project/<name>` taxonomy | A repo already has a stronger association mechanism: `covers:` frontmatter, which `build-graph-bridge.sh` turns into real `covers`/`decided-by` edges that `lint-graph.sh` validates. A parallel tag taxonomy would be a second, unvalidated answer to the same question. |
 | Dataview queries / `templates/Project.md` | Requires Obsidian. The harness has no Obsidian dependency and the graph skill explicitly keeps it optional ("Obsidian is for the *human's* visual graph"). |
 | The Contrarian Loop, `claim:`/`assumption:`/`ready_for_contra:` | Unbuilt even in the vault, and gated there on "3+ weeks of tagged pages." This repo would have fewer pages than that at launch. Do not ship fields nothing reads. |
@@ -177,7 +177,7 @@ what the primary says without opening it. An **agent** wants to know *whether it
 must open the primary* — an entry that does not answer that gets routed around
 and the whole index becomes decoration.
 
-`.brain/index/plan-code-knowledge-graph.md`:
+`.cortex/index/plan-code-knowledge-graph.md`:
 
 ```markdown
 ---
@@ -255,7 +255,7 @@ a verifier or it should not be built.
 ### 4.1 What the existing mechanisms give for free
 
 **`lint-graph.sh` — free, zero new code.**
-Once `.brain/` is in the graph corpus (§4.4), a pointer's `covers: [<primary>]`
+Once `.cortex/` is in the graph corpus (§4.4), a pointer's `covers: [<primary>]`
 becomes a `covers` edge, and `lint-graph.sh` already emits
 `WARN: dangling covers -> missing code path '<p>'` when the target is gone. So
 **deleted or renamed primaries are already detected**. Fail-open (warns, exits 0),
@@ -269,7 +269,7 @@ query` walks pointer entries with no change.
 **`check-generated-freshness.sh` — mostly *not* reusable, and this matters.**
 Its mechanism is *regenerate-and-diff*. A pointer entry's body is **hand-authored
 prose that no generator can reproduce**, so it cannot be regenerated and cannot be
-diffed. It covers exactly one thing here: `.brain/index/INDEX.md`, a generated
+diffed. It covers exactly one thing here: `.cortex/index/INDEX.md`, a generated
 router (title + primary + status per entry), which it can regenerate and byte-diff
 like `graph-bridge.jsonl`. Worth adding *only* if a router is wanted; it does not
 address entry staleness at all.
@@ -279,7 +279,7 @@ address entry staleness at all.
 **One script, `~80 lines`: `.logic-loom/scripts/bash/check-brain-pointers.sh`.**
 
 ```
-for each .brain/index/**/*.md with status: current
+for each .cortex/index/**/*.md with status: current
     read primary, primary-sha from frontmatter
     [ -f "$primary" ]            || FAIL  "pointer names a primary that does not exist"
     actual=$(git hash-object "$primary")
@@ -289,7 +289,7 @@ for each .brain/index/**/*.md with status: current
 On failure it prints the command that closes the loop:
 
 ```
-DRIFTED: .brain/index/plan-code-knowledge-graph.md
+DRIFTED: .cortex/index/plan-code-knowledge-graph.md
   primary : features/code-knowledge-graph/plan.md
   stamped : 9f2c1ab…   actual: 3ea77b1…
   review  : git diff 9f2c1ab…..HEAD -- features/code-knowledge-graph/plan.md
@@ -333,10 +333,10 @@ no index, and §7 says so again.
 
 - A primary whose *meaning* changed with the same bytes (a referenced file was
   deleted; a term was redefined elsewhere).
-- Drift in `.brain/wiki/` pages. They summarize *many* sources and no `sha`
+- Drift in `.cortex/wiki/` pages. They summarize *many* sources and no `sha`
   captures that. `sources:` links + `lint-graph.sh`'s dangling warning are all
   they get. Wiki pages are **not gated and must not pretend to be.**
-- Contradictions between two `.brain/` pages. The vault flags these with a
+- Contradictions between two `.cortex/` pages. The vault flags these with a
   Contrarian Loop that does not exist yet, here or there.
 
 **False-positive fatigue is the real kill risk.** A `plan.md` under active
@@ -358,7 +358,7 @@ a reviewer should ask about each one.
 
 ```bash
 for d in .docs features specs; do          # today
-for d in .docs features specs .brain; do   # after
+for d in .docs features specs .cortex; do   # after
 ```
 
 That is the entire wiring for the graph half. **Consequence to plan for:** it
@@ -376,19 +376,19 @@ Five lines, using the manifest grammar unchanged:
 ```
 # --- Project brain: the CONVENTION ships (README + layer names), the CONTENTS
 #     are ours end to end. Same class as .docs/reports and artifacts. ---
-.brain/raw
-.brain/wiki
-.brain/index
-stub: .brain/README.md :: .logic-loom/templates/brain-readme-template.md
+.cortex/raw
+.cortex/wiki
+.cortex/index
+stub: .cortex/README.md :: .logic-loom/templates/brain-readme-template.md
 ```
 
-(Four, if `.brain/index/INDEX.md` is not built.)
+(Four, if `.cortex/index/INDEX.md` is not built.)
 
 ### 5.2 What a cloner gets
 
-`.brain/` containing exactly `README.md` — the stubbed layer conventions, the
+`.cortex/` containing exactly `README.md` — the stubbed layer conventions, the
 boundary test from §1, the pointer-entry shape from §3, and the note that
-`.brain/` is the default home for any new project-specific document. No `raw/`,
+`.cortex/` is the default home for any new project-specific document. No `raw/`,
 `wiki/` or `index/` directories: a cloner creates a layer the first time they
 have something to put in it, the same treatment `artifacts/` and `web/` already
 get. `check-brain-pointers.sh` ships and passes trivially on zero entries — a
@@ -399,28 +399,28 @@ live gate, not a dead one, exactly the property
 
 Unchanged. `features/` and `specs/` continue to ship as directory + `.gitkeep` +
 `README.md`; `.logic-loom/memory/{todos,backlog}.md` continue to ship as stubs;
-`artifacts/` continues to be stripped wholesale. `.brain/` adds nothing and
-removes nothing for these. **A pointer entry lives under `.brain/index/` and is
+`artifacts/` continues to be stripped wholesale. `.cortex/` adds nothing and
+removes nothing for these. **A pointer entry lives under `.cortex/index/` and is
 therefore stripped, while its primary's stub still ships** — which is correct: a
 cloner gets the empty machinery and none of our index.
 
 ### 5.4 The strip prize, measured honestly
 
-Of the **28** current manifest rules, `.brain/` retires **9**:
+Of the **28** current manifest rules, `.cortex/` retires **9**:
 
 | # | Rule | Absorbed by |
 |---|---|---|
-| 14 | `.docs/features` | `.brain/raw/` |
-| 15 | `.docs/archive` | `.brain/raw/archive/` |
-| 16 | `.docs/reports` | `.brain/raw/reports/` |
-| 17 | `.docs/design` | `.brain/raw/design/` |
-| 18 | `.docs/guides/dev-main-template-split.md` | `.brain/wiki/` |
-| 19 | `.logic-loom/plans` | `.brain/wiki/` |
-| 21 | `artifacts` | `.brain/wiki/` — **but see caveat** |
-| 25 | `.docs/memory` | `.brain/raw/` or stays gitignored |
-| 26 | `.docs/governance/audit` | `.brain/raw/audit/` |
+| 14 | `.docs/features` | `.cortex/raw/` |
+| 15 | `.docs/archive` | `.cortex/raw/archive/` |
+| 16 | `.docs/reports` | `.cortex/raw/reports/` |
+| 17 | `.docs/design` | `.cortex/raw/design/` |
+| 18 | `.docs/guides/dev-main-template-split.md` | `.cortex/wiki/` |
+| 19 | `.logic-loom/plans` | `.cortex/wiki/` |
+| 21 | `artifacts` | `.cortex/wiki/` — **but see caveat** |
+| 25 | `.docs/memory` | `.cortex/raw/` or stays gitignored |
+| 26 | `.docs/governance/audit` | `.cortex/raw/audit/` |
 
-Add 5 `.brain/` lines. **28 − 9 + 5 = 24. Net −4.**
+Add 5 `.cortex/` lines. **28 − 9 + 5 = 24. Net −4.**
 
 **That is nowhere near one line, and the reason is worth stating.** The
 manifest's irreducible core is **maintainer release plumbing** — rules 4–13 are
@@ -459,9 +459,9 @@ features/modular-harness/exploration/unified-architecture.md
 (That is 8 instances plus `features/README.md`, which correctly ships.) The
 manifest's own "intentionally NOT stripped" note asserts *"features/, specs/ :
 empty customer workspaces (ship; .gitkeep only)"* — **which is not true of the
-current tree.** With `.brain/` as the default home for a new instance document,
+current tree.** With `.cortex/` as the default home for a new instance document,
 the class of *silently shippable new document* shrinks to "someone put an
-instance outside `.brain/`", which a reviewer can see. That, not −4 lines, is the
+instance outside `.cortex/`", which a reviewer can see. That, not −4 lines, is the
 prize; and it is the prize because the failure mode it removes is silent.
 
 ---
@@ -472,11 +472,11 @@ prize; and it is the prize because the failure mode it removes is silent.
 
 | Step | Action | Escalation |
 |---|---|---|
-| **1a** | Create `.brain/README.md` + `.logic-loom/templates/brain-readme-template.md`. No moves. Add the 5 manifest lines (they match nothing yet — harmless). | Light |
+| **1a** | Create `.cortex/README.md` + `.logic-loom/templates/brain-readme-template.md`. No moves. Add the 5 manifest lines (they match nothing yet — harmless). | Light |
 | **1b** | Add `check-brain-pointers.sh`; wire into `plugin-tests.yml`. **Passes on zero entries.** | Light |
-| **1c** | `git mv` `.docs/{reports,design,archive,reviews}`, `.logic-loom/plans` → `.brain/`. Retire manifest rules 14–17, 19, 25, 26. Fix the ~6 prose cross-references. | Standard |
-| **1d** | `git mv` `features/*/exploration/`, `features/escalation-advisor/vision.md` → `.brain/raw/`. Amend `features/README.md` (§1.2 case 2). | Standard |
-| **1e** | Add `.brain` to the graph corpus (§4.4); regenerate `graph-bridge.jsonl` in the same commit. Distill 3–5 `wiki/` pages from what moved. | Standard |
+| **1c** | `git mv` `.docs/{reports,design,archive,reviews}`, `.logic-loom/plans` → `.cortex/`. Retire manifest rules 14–17, 19, 25, 26. Fix the ~6 prose cross-references. | Standard |
+| **1d** | `git mv` `features/*/exploration/`, `features/escalation-advisor/vision.md` → `.cortex/raw/`. Amend `features/README.md` (§1.2 case 2). | Standard |
+| **1e** | Add `.cortex` to the graph corpus (§4.4); regenerate `graph-bridge.jsonl` in the same commit. Distill 3–5 `wiki/` pages from what moved. | Standard |
 
 **Order matters at 1b.** The gate goes in *before* any entry exists, so it never
 has to argue with pre-existing drift — the lesson
@@ -488,7 +488,7 @@ retires 7 manifest rules, and touches no operational path.
 
 ### Phase 2 — pointer entries. Still no floor hook modified.
 
-Write `.brain/index/` entries for `features/<x>/plan.md`, `specs/###/tasks.md`,
+Write `.cortex/index/` entries for `features/<x>/plan.md`, `specs/###/tasks.md`,
 `.logic-loom/memory/{todos,backlog}.md`, `artifacts/backlog-dashboard.html`.
 **No file moves.** Every primary stays exactly where its reader resolves it.
 
@@ -501,7 +501,7 @@ change its grammar, and is never read by the hook. The pointer design exists
 *specifically* so this stays true. That is the answer to "prefer reusing an
 existing mechanism": the cheapest change to a governance floor hook is none.
 
-**Phase 3 — moving `plan.md` under `.brain/` — should not be built.** For the
+**Phase 3 — moving `plan.md` under `.cortex/` — should not be built.** For the
 record, its cost:
 
 - `.claude/hooks/freeze-write-scope.sh` — fallback path B, plus the marker-file
@@ -554,7 +554,7 @@ The only version I would build:
 - **Coupling.** Nothing decouples. `freeze-write-scope.sh` still parses
   `plan.md`; `lint-backlog.sh` still parses `backlog.md`. The design *accepts*
   the coupling and indexes around it — that is the point, not a shortfall.
-- **Discovery.** `.brain/` makes a document findable once it is written. It does
+- **Discovery.** `.cortex/` makes a document findable once it is written. It does
   nothing about the ones nobody wrote.
 - **A pointer entry for a primary that never churns** is pure overhead: a second
   file, a gate entry, and a restamp obligation for no benefit. Write entries only
@@ -562,7 +562,7 @@ The only version I would build:
 
 ### 7.3 The part I recommend not building
 
-**No `.brain/memory/` layer.** `_agent/memory/logicloom/` in the vault already
+**No `.cortex/memory/` layer.** `_agent/memory/logicloom/` in the vault already
 holds 22 files on exactly this subject, is loaded into every session via
 `autoMemoryDirectory`, is bucketed by subject, and has a router. Adding a
 second memory store inside the repo would:
@@ -575,7 +575,7 @@ second memory store inside the repo would:
   precise failure `MEMORY.md` warns about ("pick the bucket by the fact's
   SUBJECT, never by the session's working directory").
 
-`.brain/README.md` should say, in one line, that memory for this repo lives at
+`.cortex/README.md` should say, in one line, that memory for this repo lives at
 `~/kelleysd-apps/AI OS/_agent/memory/logicloom/` and link the two. That is the
 sibling relationship the ask asked for.
 
@@ -697,7 +697,7 @@ the half that fails is the half that matters.
    two stores with two lifecycles and two strip decisions — the precise
    two-places-to-write failure §7.3 rejects.
 
-   **A live collision, independent of `.brain/` and worth fixing regardless:**
+   **A live collision, independent of `.cortex/` and worth fixing regardless:**
    `autoMemoryDirectory` now redirects agent memory into the vault, and the
    vault's distillation task treats *any* file under `~/.claude/projects/*/memory/`
    with an mtime after 2026-08-20 as **the defined symptom that the redirect
@@ -705,7 +705,7 @@ the half that fails is the half that matters.
    `/retro` run in this repo will trip that check and be logged as needing human
    attention. That belongs in the backlog on its own merits.
 
-**So:** `/retro` gets *one* job — writing a `.brain/wiki/decisions/` page for the
+**So:** `/retro` gets *one* job — writing a `.cortex/wiki/decisions/` page for the
 decisions it already surfaces, because that content is a genuine byproduct of work
 already done. It does not get the pass.
 
@@ -718,7 +718,7 @@ Claude Code's own, and no runner is written.
 
 ### 8.3 The promotion contract
 
-**Reads.** Every file under `.brain/raw/**` whose frontmatter `status` is
+**Reads.** Every file under `.cortex/raw/**` whose frontmatter `status` is
 `unprocessed`. **Parse the frontmatter block; never grep for `status: unprocessed`**
 — the vault's log records a real miss caused by exactly that, because quoted
 (`status: "unprocessed"`) and unquoted YAML both occur.
@@ -726,7 +726,7 @@ Claude Code's own, and no runner is written.
 **Writes.** One of four outcomes per capture, carried over unchanged because each
 one is load-bearing:
 
-- **Extend** an existing `.brain/wiki/` page (append, bump `date-updated`) when the
+- **Extend** an existing `.cortex/wiki/` page (append, bump `date-updated`) when the
   material is additive. Search `wiki/` first — a near-duplicate page is the
   one-fact-one-file violation the layer exists to prevent.
 - **Create** a new `wiki/concepts/` or `wiki/decisions/` page when the topic is
@@ -745,13 +745,13 @@ it, date.
 
 The vault deletes because `raw/` is an **inbox**: captures arrive from outside
 (Web Clipper, a session reaching in), and an inbox that never empties makes the
-next arrival invisible. **The harness's `.brain/raw/` is not an inbox.** Its
+next arrival invisible. **The harness's `.cortex/raw/` is not an inbox.** Its
 contents are produced by the repo's own commands, in-repo, and are already tracked
 in git beside the code they describe. Nothing arrives; nothing needs clearing.
 
 Git-recoverability is not the argument either way — both trees are git repos, and
 the vault leans on that explicitly. The decisive difference is the **strip
-manifest**. `.brain/raw` is stripped at release (§5.1). Deleting a capture after
+manifest**. `.cortex/raw` is stripped at release (§5.1). Deleting a capture after
 distillation would leave the only surviving copy of a `/research` output as a
 paragraph in a wiki page plus a blob in the *private* dev line's history — a line
 the public template never sees. §5.5's prize is that instance documents stop
@@ -766,7 +766,7 @@ verifies the citation resolves.
 
 **What is lost by not deleting**, stated rather than waved away:
 
-- The queue-emptying property. `.brain/raw/` grows without bound and the
+- The queue-emptying property. `.cortex/raw/` grows without bound and the
   frontmatter `status` field becomes the *only* thing separating pending from
   done. If a capture lands with no `status`, it is invisible to the pass forever.
   Check 1 in §8.4 exists solely to close that.
@@ -777,8 +777,8 @@ verifies the citation resolves.
   exception has nothing to except. Net rule count is unchanged.
 
 **Never.** Run git in any form. Edit an existing capture's body. Auto-merge a
-contradiction. Write outside `.brain/`. Touch `.logic-loom/memory/` or the vault's
-`_agent/memory/`. **Author or restamp a `.brain/index/` pointer entry** — §4.2
+contradiction. Write outside `.cortex/`. Touch `.logic-loom/memory/` or the vault's
+`_agent/memory/`. **Author or restamp a `.cortex/index/` pointer entry** — §4.2
 forbids an automated restamp because a restamp is the human act of having read the
 diff; authoring one is the same act and gets the same refusal.
 
@@ -800,7 +800,7 @@ day it had been silently uninstalled.
 Depth is a **load** signal. The failure §7.1 names is **silence**. They are
 different measurements and the design needs both.
 
-**Port the log.** `.brain/DISTILL-LOG.md`, append-only, one dated entry per run
+**Port the log.** `.cortex/DISTILL-LOG.md`, append-only, one dated entry per run
 **including a zero-op run** — the vault's own stated reason: a one-line healthy
 entry is what makes a later break visible by contrast. Liveness is then the age of
 the newest entry, which is exact, needs no knowledge of scheduling, and cannot be
@@ -827,17 +827,17 @@ a permanently red build — the fastest possible route to the gate being deleted
 **`check-brain-record.sh` — five deterministic checks, no git mutation, writes
 nothing:**
 
-1. Every `.brain/raw/**` file has a parseable frontmatter `status` of
+1. Every `.cortex/raw/**` file has a parseable frontmatter `status` of
    `unprocessed` or `processed`. *(An unparseable one is invisible to the pass —
    the silent-skip class §8.3 introduced by not deleting.)*
-2. Every `processed` capture carries `distilled-into:` naming a `.brain/wiki/` page
+2. Every `processed` capture carries `distilled-into:` naming a `.cortex/wiki/` page
    that exists, **or** `discarded: "<reason>"`. Neither one present = a claim
    nothing backs.
-3. Every `.brain/wiki/**` page has a non-empty `sources:`.
+3. Every `.cortex/wiki/**` page has a non-empty `sources:`.
 4. Every promoted-form entry in `DISTILL-LOG.md` names a wiki page that exists.
-5. If `.brain/wiki/` is non-empty, `DISTILL-LOG.md` exists.
+5. If `.cortex/wiki/` is non-empty, `DISTILL-LOG.md` exists.
 
-On an empty or absent `.brain/`, every check is vacuous and the script exits 0 — a
+On an empty or absent `.cortex/`, every check is vacuous and the script exits 0 — a
 **live gate, not a dead one**, the property §5.2 already engineered for.
 
 **The advisory** rides `governance-preflight.sh`, the existing `UserPromptSubmit`
@@ -874,8 +874,8 @@ plugins/loom-orchestrator/skills/distillation-pass/SKILL.md    ships
 .logic-loom/scripts/bash/check-brain-record.sh                 ships
 .logic-loom/config/brain.conf                                  ships (thresholds, defaults)
 .logic-loom/templates/distill-schedule-prompt.md               ships  ← the optional scheduler prompt
-.brain/README.md                                               ships as a stub (§5.1)
-.brain/DISTILL-LOG.md                                          STRIPPED — one new manifest line
+.cortex/README.md                                               ships as a stub (§5.1)
+.cortex/DISTILL-LOG.md                                          STRIPPED — one new manifest line
 ```
 
 One manifest line more than §5.1 assumed. §5.4's honest count of 25 becomes **26 —
@@ -896,11 +896,11 @@ smaller again and changes nothing about §5.5, which is.
    stands: a layer is created the first time there is something to put in it.
 
 **Day one, for a customer with no vault and no distillation habit.** They clone,
-run init, answer "by hand" — and then nothing happens. `.brain/` holds one README.
+run init, answer "by hand" — and then nothing happens. `.cortex/` holds one README.
 `check-brain-record.sh` runs in CI and passes vacuously. The advisory is silent.
 
 The first thing that changes is the first time they run `/research` or
-`/cross-check`: the output lands in `.brain/raw/research/` with
+`/cross-check`: the output lands in `.cortex/raw/research/` with
 `status: unprocessed`. **That redirect is the only behaviour change they get for
 free, and it costs them nothing** — the file would have been written anyway, and
 now it is written somewhere that does not ship. If they never type `/distill`, they
@@ -920,7 +920,7 @@ The stopgap is the **invoker and the storage**, never the contract. Three layers
    (`status`, `distilled-into`, `discarded`, `sources`), the wiki page shape, the
    four promotion outcomes, the log entry grammar. All of it lives in
    `plugins/loom-orchestrator/skills/distillation-pass/SKILL.md` and
-   `.brain/README.md` as **prose and data, never as parsing logic**. A centralized
+   `.cortex/README.md` as **prose and data, never as parsing logic**. A centralized
    product reads the same frontmatter off the same files with none of this repo's
    code.
 2. **The invoker — replaceable, and expected to be replaced.** `/distill`. A future
@@ -937,10 +937,10 @@ The stopgap is the **invoker and the storage**, never the contract. Three layers
 product owns this; last run `<date>`", `DISTILL-LOG.md` becomes the product's write
 target instead of the command's, and `check-brain-record.sh` keeps running
 unchanged — it validates the record, and it does not care who wrote it. Nothing in
-`.brain/raw/` or `.brain/wiki/` changes shape.
+`.cortex/raw/` or `.cortex/wiki/` changes shape.
 
 **The one discipline that keeps that true: no script may ever parse a
-`.brain/wiki/` page's body.** `check-brain-record.sh` reads frontmatter and file
+`.cortex/wiki/` page's body.** `check-brain-record.sh` reads frontmatter and file
 existence only. The moment a gate depends on prose structure, the contract stops
 being portable — and §1's Test A flips the entire tree into "something parses it",
 which is a different design.
@@ -957,7 +957,7 @@ Everything in §7.2 stands. Added:
 
   What makes that survivable rather than fatal is that **the degraded state is
   honest**. `raw/` is free (§7.1). The advisory is silent while `wiki/` is empty. A
-  `.brain/` holding `raw/` and no `wiki/` is not stale — it is a filing cabinet,
+  `.cortex/` holding `raw/` and no `wiki/` is not stale — it is a filing cabinet,
   and a filing cabinet with an empty index makes no claims. So the commitment being
   made is: *if `/distill` is never run, we keep §5.5's prize, get none of the
   `wiki/` benefit, and nothing lies.* If that floor were not acceptable, the
@@ -990,7 +990,7 @@ Everything in §7.2 stands. Added:
    log; do the same in `DISTILL-LOG.md`. Do not build an analogue of
    `_agent/contra/`.
 6. **Build in this order, and treat the first three as the deliverable.** Redirect
-   command output into `.brain/raw/` with `status: unprocessed`; add
+   command output into `.cortex/raw/` with `status: unprocessed`; add
    `check-brain-record.sh` before any capture exists (§6's 1b lesson — the gate goes
    in before there is drift to argue with); add the advisory. **Only then write
    `/distill`.** The first three are §5.5's prize and are worth doing on their own
@@ -1005,7 +1005,7 @@ This spec is a design record, not a live contract, and four things landed
 differently from what it says above. Recorded here rather than edited in place,
 because the reasoning that changed is the part worth keeping.
 
-### 9.1 There IS a `.brain/memory/` layer, and it is the default
+### 9.1 There IS a `.cortex/memory/` layer, and it is the default
 
 §2's table and §7.3 both decline a `memory/` layer, on the grounds that a
 maintainer's external knowledge store already held this project's memory and two
@@ -1014,7 +1014,7 @@ prevent. **That premise is withdrawn.** The direction of the relationship was
 inverted: the project brain is self-contained and an external store reads *it*.
 The project never reaches out to anyone's directory.
 
-So `.brain/memory/` exists, and `memory_backend = repo` is the shipped default.
+So `.cortex/memory/` exists, and `memory_backend = repo` is the shipped default.
 The reasoning §7.3 used still holds — one subject, one store — it simply resolves
 the other way now that the store is in-repo.
 
@@ -1027,7 +1027,7 @@ one machine is one person's setup shipped as a product feature, and a dead
 config key is a claim about a capability that does not exist. Two backends
 remain — `repo` (default) and `project`.
 
-Naming note, because §8 leans on the word throughout: `.brain/` **is** this
+Naming note, because §8 leans on the word throughout: `.cortex/` **is** this
 project's vault — same structure, same raw/distilled discipline, same
 one-fact-one-file rule, scoped to one project. "Brain" is the name, not a
 different model. What was removed is the pointer to somebody *else's* vault.
@@ -1066,8 +1066,8 @@ retrieval layer, the hardest class to notice.
 ### 9.4 §8.8.6 deliverable #1 is done, and the gate is actually in CI
 
 Capture is wired. `/cross-check` writes its report to
-`.brain/raw/reviews/<id>-<slug>/`, and `/research` writes its final report as a
-single self-contained capture at `.brain/raw/research/<id>-<slug>.md`. Both carry
+`.cortex/raw/reviews/<id>-<slug>/`, and `/research` writes its final report as a
+single self-contained capture at `.cortex/raw/research/<id>-<slug>.md`. Both carry
 `status: unprocessed`.
 
 `/research`'s working intermediates (vote JSONs, per-researcher drafts,
@@ -1078,7 +1078,7 @@ waved away: the capture is TRACKED where research output never was — roughly o
 markdown report of tens of KB per run (comparable instance documents in
 `.docs/reports/` run ~25 KB), on a command run a handful of times a quarter, so
 well under a megabyte a year — and the vote JSONs exist only per-machine.
-`.brain/raw` is a wholesale strip entry, so none of it reaches the template.
+`.cortex/raw` is a wholesale strip entry, so none of it reaches the template.
 
 Separately: §8.4 and CLAUDE.md both said `check-brain-record.sh` runs in CI
 "beside `check-generated-freshness.sh`". It did not. The *test suite* for the

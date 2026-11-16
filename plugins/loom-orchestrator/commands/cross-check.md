@@ -38,7 +38,7 @@ Procedure.
 - `--focus <area>` (optional): bias the adversary (e.g. `security`,
   `concurrency`).
 - `--out <path>` (optional): override the default
-  `.brain/raw/reviews/...` capture location. A caller-supplied `--out` is not
+  `.cortex/raw/reviews/...` capture location. A caller-supplied `--out` is not
   a capture and needs no capture frontmatter.
 
 ### Step 3: Gate (fail-open)

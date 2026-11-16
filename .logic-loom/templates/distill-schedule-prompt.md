@@ -10,7 +10,7 @@ your act, and you can uninstall it the same way.
 This is the unenforceable half of the routine, and it is worth saying plainly:
 **nothing in this repo can verify the schedule exists.** A scheduled task also
 runs only while the app is open, so even installed it is not a guarantee. The
-age of the newest `.brain/DISTILL-LOG.md` entry is the only evidence either way,
+age of the newest `.cortex/DISTILL-LOG.md` entry is the only evidence either way,
 and the preflight advisory reports it honestly. Pretending otherwise would be a
 "looks enforced, isn't" mechanism, which is worse than none.
 

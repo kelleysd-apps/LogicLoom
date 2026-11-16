@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-brain-signals.sh — ADVISORY liveness + load signals for the `.brain/` layer.
+# check-brain-signals.sh — ADVISORY liveness + load signals for the `.cortex/` layer.
 #
 # Prints a short notice on stdout, or NOTHING. Always exits 0. Writes no repo
 # file. Runs NO git. It cannot block, fail, or slow anything down meaningfully.
@@ -22,7 +22,7 @@
 # TWO SIGNALS, MEASURED DIFFERENTLY ON PURPOSE
 # ─────────────────────────────────────────────────────────────────────────────
 #   LOAD      "is there a backlog?"     = count of `status: unprocessed` captures
-#   LIVENESS  "did the pass run?"       = age of the NEWEST .brain/DISTILL-LOG.md entry
+#   LIVENESS  "did the pass run?"       = age of the NEWEST .cortex/DISTILL-LOG.md entry
 #
 # Queue depth is the right shape and the wrong reading for liveness: a pass that
 # ran and cleared the queue, and a pass nobody ever installed over a repo where
@@ -57,7 +57,7 @@
 # HONEST LIMITS of riding that path, stated rather than discovered later:
 #   - memory-search.sh is skipped for prompts under ~12 characters, so a session
 #     of one-word replies may not see the notice.
-#   - it runs under a 2s timeout; a very large `.brain/raw/` could be cut off.
+#   - it runs under a 2s timeout; a very large `.cortex/raw/` could be cut off.
 #   - `MEMORY_ENABLED=false` in the loom-memory config silences this too.
 # All three degrade to silence, never to a wrong answer.
 #
@@ -71,7 +71,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${LOOM_REPO_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
-BRAIN="${LOOM_BRAIN_ROOT:-$REPO_ROOT/.brain}"
+BRAIN="${LOOM_BRAIN_ROOT:-$REPO_ROOT/.cortex}"
 CONF="${LOOM_BRAIN_CONF:-$REPO_ROOT/.logic-loom/config/brain.conf}"
 
 ONCE=0
@@ -199,7 +199,7 @@ if [ -f "$LOG" ]; then
 fi
 
 # ── MIGRATION: a legacy memory store nothing points at any more ──────────────
-# The memory backend default is `repo` (<repo>/.brain/memory). It used to be
+# The memory backend default is `repo` (<repo>/.cortex/memory). It used to be
 # `project` ($HOME/.claude/projects/<slug>/memory). A project that upgrades
 # across that flip without answering the question would leave its old lessons
 # in a directory the resolver no longer returns — stranded, and silently.
@@ -276,27 +276,27 @@ if [ "$ONCE" -eq 1 ]; then
 fi
 
 # ── Emit ─────────────────────────────────────────────────────────────────────
-printf '**BRAIN LAYER ADVISORY** (from `.brain/` — advisory only, never a gate):\n'
+printf '**BRAIN LAYER ADVISORY** (from `.cortex/` — advisory only, never a gate):\n'
 if [ "$WARN_LOAD" -eq 1 ]; then
   if [ -n "$OLDEST_DAYS" ]; then
-    printf -- '- Load: %s unprocessed capture(s) under `.brain/raw/`; oldest is %s day(s) old.\n' \
+    printf -- '- Load: %s unprocessed capture(s) under `.cortex/raw/`; oldest is %s day(s) old.\n' \
       "$UNPROCESSED" "$OLDEST_DAYS"
   else
-    printf -- '- Load: %s unprocessed capture(s) under `.brain/raw/`.\n' "$UNPROCESSED"
+    printf -- '- Load: %s unprocessed capture(s) under `.cortex/raw/`.\n' "$UNPROCESSED"
   fi
 fi
 if [ "$WARN_LIVE" -eq 1 ]; then
   if [ -n "$LOG_DATE" ]; then
-    printf -- '- Liveness: the newest `.brain/DISTILL-LOG.md` entry is %s (%s day(s) ago).\n' \
+    printf -- '- Liveness: the newest `.cortex/DISTILL-LOG.md` entry is %s (%s day(s) ago).\n' \
       "$LOG_DATE" "$LOG_DAYS"
   else
-    printf -- '- Liveness: captures exist and `.brain/DISTILL-LOG.md` has no dated entry — the pass has not run here.\n'
+    printf -- '- Liveness: captures exist and `.cortex/DISTILL-LOG.md` has no dated entry — the pass has not run here.\n'
   fi
 fi
 if [ "$MIGRATION" -eq 1 ]; then
-  printf -- '- Migration: durable memory now resolves to `.brain/memory/`, but %s file(s) still sit in the previous location `%s`.\n' \
+  printf -- '- Migration: durable memory now resolves to `.cortex/memory/`, but %s file(s) still sit in the previous location `%s`.\n' \
     "$LEGACY_COUNT" "$LEGACY_DIR"
-  printf -- '  Nothing reads them there any more. Move them into `.brain/memory/`, or set `memory_backend = project` in `.logic-loom/config/memory-backend.conf` to keep writing where they are. Either answer silences this line. The harness will not move them for you.\n'
+  printf -- '  Nothing reads them there any more. Move them into `.cortex/memory/`, or set `memory_backend = project` in `.logic-loom/config/memory-backend.conf` to keep writing where they are. Either answer silences this line. The harness will not move them for you.\n'
 fi
 if [ "$WARN_LOAD" -eq 1 ] || [ "$WARN_LIVE" -eq 1 ]; then
   printf -- '- Run `/distill` when convenient. It runs no `git` and leaves its changes in the working tree.\n'

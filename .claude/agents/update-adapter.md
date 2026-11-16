@@ -108,7 +108,7 @@ saved. A body that breaks one is refused, so break none of them:
 ## Out of scope and refusals
 
 The forbidden set is never yours to adapt: `web/`, `apps/`, `node_modules/`,
-`features/*/`, `specs/*/`, `.brain/` (except `.brain/README.md`), the ledger
+`features/*/`, `specs/*/`, `.cortex/` (except `.cortex/README.md`), the ledger
 `.logic-loom/memory/update-ledger.tsv`, and `.logic-loom/memory/updates/*.applied`.
 For any path in that set, or any path you cannot otherwise tell you are meant to
 adapt, return `cannot-adapt: this path is out of scope`.

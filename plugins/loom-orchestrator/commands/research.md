@@ -136,9 +136,9 @@ places from here on — the split matters and is not incidental:
 RESEARCH_ID=$(date +%Y%m%d-%H%M%S)
 TOPIC_SLUG=$(echo "$TOPIC" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | cut -c1-40)
 RESEARCH_DIR=".docs/research/${RESEARCH_ID}-${TOPIC_SLUG}"
-CAPTURE_PATH=".brain/raw/research/${RESEARCH_ID}-${TOPIC_SLUG}.md"
+CAPTURE_PATH=".cortex/raw/research/${RESEARCH_ID}-${TOPIC_SLUG}.md"
 mkdir -p "$RESEARCH_DIR"
-mkdir -p ".brain/raw/research"
+mkdir -p ".cortex/raw/research"
 
 # Persist the classification decision for reproducibility
 cat > "$RESEARCH_DIR/jury.json" <<EOF
@@ -479,7 +479,7 @@ Use the Task tool:
 ### Step 12: Report to User
 
 Report:
-- Capture path (`.brain/raw/research/...` — the durable output)
+- Capture path (`.cortex/raw/research/...` — the durable output)
 - Working directory path (`.docs/research/...` — gitignored, per-machine)
 - Query category + judge panel used (from `jury.json`)
 - Researchers that ran (may be fewer than the panel if a key was missing)
@@ -498,7 +498,7 @@ Report:
 | `/research "<topic>"` | Classifier picks 1-3 judges based on category |
 | `/research "<topic>" --judges all` | Forces full 3-judge panel (Claude + OpenAI + Gemini) — original behavior |
 
-Existing callers that rely on the 3-judge panel can add `--judges all` to preserve the legacy aggregation. The working-intermediate schema (claims.json, tribunal-votes-*.json, confidence-table.md) is unchanged; only the **number** of `tribunal-votes-*.json` files varies with the panel size, and `confidence-table.md` reports panel composition explicitly. The final report's *location* changed (durable capture at `.brain/raw/research/...` alongside an optional working copy at `final-report.md`) — its content requirements (see Step 11) are a superset of the prior single-file version, since the capture must be self-contained.
+Existing callers that rely on the 3-judge panel can add `--judges all` to preserve the legacy aggregation. The working-intermediate schema (claims.json, tribunal-votes-*.json, confidence-table.md) is unchanged; only the **number** of `tribunal-votes-*.json` files varies with the panel size, and `confidence-table.md` reports panel composition explicitly. The final report's *location* changed (durable capture at `.cortex/raw/research/...` alongside an optional working copy at `final-report.md`) — its content requirements (see Step 11) are a superset of the prior single-file version, since the capture must be self-contained.
 
 ---
 
@@ -567,7 +567,7 @@ Working intermediates (gitignored, per-machine — unchanged):
 Durable output (tracked — the deliverable of this command):
 
 ```
-.brain/raw/research/YYYYMMDD-HHMMSS-topic.md   # self-contained capture:
+.cortex/raw/research/YYYYMMDD-HHMMSS-topic.md   # self-contained capture:
                                                 # report + confidence table +
                                                 # panel composition + Provenance,
                                                 # capture frontmatter, status: unprocessed
@@ -578,13 +578,13 @@ Durable output (tracked — the deliverable of this command):
 ## Constitutional Compliance
 
 - **Principle X (Agent Delegation)**: All research and voting work is dispatched via the Task tool to general-purpose subagents; this command coordinates only.
-- **Principle VI (Git Approval)**: This command writes to `.docs/research/...` (working intermediates) and to `.brain/raw/research/...` (the final-report capture), and never invokes git.
+- **Principle VI (Git Approval)**: This command writes to `.docs/research/...` (working intermediates) and to `.cortex/raw/research/...` (the final-report capture), and never invokes git.
 - **Principle VII (Observability)**: `jury.json` records the classification decision and panel composition for every run, enabling post-hoc audit of the jury-on-demand heuristic.
 
 ## The cost of the split
 
 `.docs/research/` is gitignored, so no research output has ever been
-committed by this command. The capture at `.brain/raw/research/` changes
+committed by this command. The capture at `.cortex/raw/research/` changes
 that: it is tracked. The size is small and the cadence is low — one markdown
 report per run, on the order of tens of KB (comparable tracked reports in
 `.docs/reports/` run about 25 KB each), and `/research` is an on-demand
@@ -592,6 +592,6 @@ command invoked a handful of times a quarter, not per-commit or per-PR. That
 puts the tracked cost well under a megabyte a year. The vote JSONs and
 per-researcher drafts stay untracked deliberately, following the rule
 already stated in this repo's `.gitignore`: **track only what a human
-opens.** `.brain/raw` is also a wholesale entry in
+opens.** `.cortex/raw` is also a wholesale entry in
 `.logic-loom/scripts/bash/template-strip-manifest.txt`, so none of this —
 capture included — reaches the published template.

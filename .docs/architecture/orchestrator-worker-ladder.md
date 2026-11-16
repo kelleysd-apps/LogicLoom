@@ -112,7 +112,7 @@ that adopts this ladder — generic, not tied to any individual's own config:
 - **Antigravity headless caveat**: `agy -p` in `--mode plan` auto-denies its own
   tool calls, including file reads — so material must be **inlined in the
   prompt**, not left for the CLI to read from disk (verified via probes in
-  `.brain/raw/research/2026-09-17-loom-0071-bash-sandbox.md`).
+  `.cortex/raw/research/2026-09-17-loom-0071-bash-sandbox.md`).
 
 This is a **followed convention, not an enforced one**: no hook can see the
 effort a Task or `agent()` call requested, so nothing here fails closed the

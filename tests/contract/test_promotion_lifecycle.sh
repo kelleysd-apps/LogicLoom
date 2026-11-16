@@ -512,7 +512,7 @@ else
   skip "payload manifest assertions (guide include/exclude)" "packaging/ is stripped on this tree (maintainer-only)"
 fi
 
-assert "initialize-project.md names the .brain/ scaffold step" \
+assert "initialize-project.md names the .cortex/ scaffold step" \
   "grep -qi 'Scaffold .\\.brain/.' '$INIT_CMD'"
 assert "initialize-project.md names the artifacts/ + dashboard step" \
   "grep -qi 'Build the First Backlog Dashboard' '$INIT_CMD'"

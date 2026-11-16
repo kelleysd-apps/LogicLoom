@@ -100,7 +100,7 @@ Work through each row. A row can pick up more than one flag.
    is judged under check 6 by reading the adapted body against `adapt/mine`.
 3. **Removed or renamed skills, commands or agents.** If the row deletes or
    renames a file under `.claude/skills/`, `.claude/commands/` or `.claude/agents/`,
-   grep `features/`, `specs/`, `.brain/`, `CLAUDE.md` and `AGENTS.md` for its
+   grep `features/`, `specs/`, `.cortex/`, `CLAUDE.md` and `AGENTS.md` for its
    name. If something references it, `hold`. (safety-covered: the plan's value, with the reference named in the reason).
 4. **Duplicate names.** After the proposed change, would two files under
    `.claude/skills/*/SKILL.md`, `.claude/commands/*.md` or `.claude/agents/*.md`
@@ -138,8 +138,8 @@ Work through each row. A row can pick up more than one flag.
    but the skill shows it to the developer.
 
 Hold a row for anything in the forbidden set that a plan row touches
-(`web/`, `apps/`, `node_modules/`, `features/*/`, `specs/*/`, `.brain/` except
-`.brain/README.md`, the ledger, `*.applied` records): answer `hold` and say the
+(`web/`, `apps/`, `node_modules/`, `features/*/`, `specs/*/`, `.cortex/` except
+`.cortex/README.md`, the ledger, `*.applied` records): answer `hold` and say the
 row should not exist. These are never the developer's to approve.
 
 You never run Bash or git, you never edit or create a file, and you do not

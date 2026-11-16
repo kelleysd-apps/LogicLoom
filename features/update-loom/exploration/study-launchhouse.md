@@ -257,7 +257,7 @@ These are findings from reading code against the doc. None was run.
 11. **Safety replace is not reversible via state alone.** A safety `take-theirs` backs the founder's file to `state/mine/` (`:1796-1801`, inside `.git`, lost on re-clone and overwritten by the next backup, doc `:603-607`); durable recovery is the pre-update **tag**, which is local-only unless the founder pushes tags.
 12. **Executable check scripts come from upstream and run with the user's rights**, in the worktree (`:1889`, `:1303`) and in the live folder (`:1464`). Trust therefore reduces to the upstream pin (finding 1 of 2.1). The linter never inspects a check's contents.
 
-### Five-layer `growth-engine/` protection (the model for LL's "product + `.brain/` never touched", constraint F)
+### Five-layer `growth-engine/` protection (the model for LL's "product + `.cortex/` never touched", constraint F)
 
 Excluded from the path universe (`update.sh:935`); `path_ignored` (`:380`); apply loop skip (`:2076`); `--adapt-save` refusal (`:992-996`); note linter forbids `touches` under it (`updates-lint.sh:229-233`); **tree-sha equality gate** `HEAD:growth-engine` in worktree vs live (`:1363-1368`, an exact, cheap, content-independent proof); undo refuses a commit that touches it (`:2497-2502`). Layers are redundant on purpose (several were added after review, e.g. the gate in `e67421f`).
 

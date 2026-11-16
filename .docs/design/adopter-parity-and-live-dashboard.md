@@ -2,7 +2,7 @@
 
 **Status:** design only. No repo file changed by this document, no git mutation run.
 **Repo:** `/Users/bkelley/kelleysd-apps/LogicLoom` @ `dev-main`, v6.6.2.
-**Backlog:** LOOM-0048 (`.brain/`), LOOM-0049 (dashboard), LOOM-0050 (CI templates), LOOM-0051 (`/initialize-project` parity).
+**Backlog:** LOOM-0048 (`.cortex/`), LOOM-0049 (dashboard), LOOM-0050 (CI templates), LOOM-0051 (`/initialize-project` parity).
 **Evidence base:** a clean install of `logicloom@6.6.1` into `kori-beta` (393 files, 0 skipped, 0 failed), audited against the `v6.6.2` tag and `payload-manifest.txt`.
 
 ---
@@ -35,7 +35,7 @@ Audit of all four `stub:` entries:
 |---|---|---|---|---|
 | `.logic-loom/memory/todos.md` | yes | inherits | present | correct |
 | `.logic-loom/memory/backlog.md` | yes | inherits | present | correct |
-| `.brain/README.md` | yes | `exclude: .brain` | **missing** | **defect** |
+| `.cortex/README.md` | yes | `exclude: .cortex` | **missing** | **defect** |
 | `VISION.md` | yes | `exclude: VISION.md` | missing | **correct — deliberate**, `/initialize-project` §1.5 offers it from a shipped template |
 
 Verified: kori-beta's `todos.md` and `backlog.md` contain **0 LOOM items and 0
@@ -49,28 +49,28 @@ or maintainer-only (`.github`, `packaging`, `tests`, `adopt-smoke-test.md`).
 
 ---
 
-## 2. `.brain/` — a gap and a broken reference (LOOM-0048)
+## 2. `.cortex/` — a gap and a broken reference (LOOM-0048)
 
-A template clone gets `.brain/README.md`. An npm adopter gets nothing.
+A template clone gets `.cortex/README.md`. An npm adopter gets nothing.
 
 This is worse than an omission: `initialize-project.md:200` instructs the agent
-that "`.brain/` keeps just its `README.md`" — a file the npm path never installs.
+that "`.cortex/` keeps just its `README.md`" — a file the npm path never installs.
 The command reasons about a file that is not there.
 
-**Change:** add `include: .brain/README.md` AND delete `exclude: .brain`.
+**Change:** add `include: .cortex/README.md` AND delete `exclude: .cortex`.
 
 **Both are required, and an earlier draft of this document said only the second
 was — that was wrong and would have shipped nothing.** The payload copier
 selects a path only if an `include:` matches it (`lib/fsops.js`; a `rename:`
-source also counts). No include covered `.brain`, so removing the exclusion
+source also counts). No include covered `.cortex`, so removing the exclusion
 alone leaves the path unselected. Verified by running the real assembly script
-against the v6.6.2 tag: before, 276 files and no `.brain`; after, 277 files and
-`.brain/README.md`.
+against the v6.6.2 tag: before, 276 files and no `.cortex`; after, 277 files and
+`.cortex/README.md`.
 
 The include mirrors `features/`/`specs/` directly below it. The tag carries
-exactly one `.brain` path (`README.md`, stubbed), so the adopter receives the
+exactly one `.cortex` path (`README.md`, stubbed), so the adopter receives the
 contract document and no content — confirmed byte-identical to
-`brain-readme-template.md`, with zero references to our work. `.brain/raw`, `wiki`, `index`, `memory` and `DISTILL-LOG.md` are already
+`brain-readme-template.md`, with zero references to our work. `.cortex/raw`, `wiki`, `index`, `memory` and `DISTILL-LOG.md` are already
 strip-manifest entries and are absent from the tag — they cannot leak.
 
 **Verify by:** `git ls-tree -r --name-only <tag> | grep '^\.brain/'` returns
@@ -228,7 +228,7 @@ unprompted** shape:
 
 | New step | Asks | Default if declined |
 |---|---|---|
-| `.brain/` scaffold | create `raw/`, `wiki/`, `index/`, `memory/`? | README only — the current documented state |
+| `.cortex/` scaffold | create `raw/`, `wiki/`, `index/`, `memory/`? | README only — the current documented state |
 | `artifacts/` + dashboard | build the first dashboard now? | directory and README only |
 | CI methodology | install the workflow templates? | nothing written to `.github/` |
 
@@ -241,7 +241,7 @@ depends on all three preceding items.
 
 - **Does not import issues into markdown.** Rendering only. One writer per source.
 - **Does not write to `.github/`.** Templates and an offer; never an install.
-- **Does not ship our content.** `.brain/` ships one stubbed README; `artifacts/`
+- **Does not ship our content.** `.cortex/` ships one stubbed README; `artifacts/`
   ships a `.gitkeep` and a convention doc. Both are the `features/`/`specs/`
   pattern, not a new one.
 - **Does not change `VISION.md`.** Its exclusion is deliberate and correctly

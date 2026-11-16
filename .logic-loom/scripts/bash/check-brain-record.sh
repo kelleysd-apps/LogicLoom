@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-brain-record.sh — FAIL-CLOSED integrity gate for the `.brain/` record.
+# check-brain-record.sh — FAIL-CLOSED integrity gate for the `.cortex/` record.
 #
 # Five deterministic checks. Reads frontmatter and file existence ONLY. Writes
 # NOTHING. Runs NO git. Exit 0 = the record holds together.
@@ -7,8 +7,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # WHY THIS EXISTS, AND WHY IT IS THE *ONLY* PART OF THE ROUTINE THAT GATES
 # ─────────────────────────────────────────────────────────────────────────────
-# `/distill` promotes captures from `.brain/raw/` into pages under `.brain/wiki/`
-# and records what it did in `.brain/DISTILL-LOG.md`. Every one of those is a
+# `/distill` promotes captures from `.cortex/raw/` into pages under `.cortex/wiki/`
+# and records what it did in `.cortex/DISTILL-LOG.md`. Every one of those is a
 # CLAIM about another file. The defect class this repo spent a release cycle
 # removing is exactly that: a claim nothing verifies.
 #
@@ -28,10 +28,10 @@
 # which is the fastest possible route to this script being deleted.
 #
 # ─────────────────────────────────────────────────────────────────────────────
-# VACUOUS ON AN EMPTY OR ABSENT `.brain/` — A LIVE GATE, NOT A DEAD ONE
+# VACUOUS ON AN EMPTY OR ABSENT `.cortex/` — A LIVE GATE, NOT A DEAD ONE
 # ─────────────────────────────────────────────────────────────────────────────
-# With no `.brain/` at all, every check has nothing to range over and the script
-# exits 0. Same on a `.brain/` holding only README.md. That is the shipped state
+# With no `.cortex/` at all, every check has nothing to range over and the script
+# exits 0. Same on a `.cortex/` holding only README.md. That is the shipped state
 # for a cloner who never opts in, and it is deliberate: this ships, it runs in
 # their CI on day one, it is green, and it starts covering THEIR record the first
 # time they have one. It is not switched on later by a step nobody remembers.
@@ -39,36 +39,36 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # THE FIVE CHECKS
 # ─────────────────────────────────────────────────────────────────────────────
-#  1. Every `.brain/raw/**` capture has a parseable frontmatter `status` of
+#  1. Every `.cortex/raw/**` capture has a parseable frontmatter `status` of
 #     `unprocessed` or `processed`.
 #     WHY: this port does not delete a capture after distilling it, so `status`
 #     is the ONLY thing separating pending from done. A capture with no
 #     parseable status is invisible to the pass forever — a silent skip. This
 #     check is the entire mitigation for that.
-#  2. Every `processed` capture carries `distilled-into:` naming a `.brain/wiki/`
+#  2. Every `processed` capture carries `distilled-into:` naming a `.cortex/wiki/`
 #     page that EXISTS, or `discarded: "<reason>"`. Neither present = a claim
 #     nothing backs. Both present = two answers to one question.
-#  3. Every `.brain/wiki/**` page has a non-empty `sources:`.
+#  3. Every `.cortex/wiki/**` page has a non-empty `sources:`.
 #     WHY: a wiki page is a distillation. Without a citable origin it is an
 #     assertion, and an assertion in a knowledge base is the thing being
 #     prevented.
 #  4. Every promoted-form entry in `DISTILL-LOG.md` names a wiki page that
 #     exists. (`- promoted: <src> -> <wiki>` / `- extended: <src> -> <wiki>`.)
-#  5. If `.brain/wiki/` is non-empty, `DISTILL-LOG.md` exists.
+#  5. If `.cortex/wiki/` is non-empty, `DISTILL-LOG.md` exists.
 #
 # ─────────────────────────────────────────────────────────────────────────────
 # THE DISCIPLINE THAT KEEPS THE CONTRACT PORTABLE
 # ─────────────────────────────────────────────────────────────────────────────
-# NO SCRIPT MAY EVER PARSE A `.brain/wiki/` PAGE'S BODY. This one reads
+# NO SCRIPT MAY EVER PARSE A `.cortex/wiki/` PAGE'S BODY. This one reads
 # frontmatter keys and file existence, nothing else. The moment a gate depends on
-# prose structure, the contract stops being portable and `.brain/` becomes
+# prose structure, the contract stops being portable and `.cortex/` becomes
 # "something parses it", which is a different design with different rules.
 #
-# README.md files anywhere under `.brain/` are conventions documentation, not
+# README.md files anywhere under `.cortex/` are conventions documentation, not
 # captures or pages, and are exempt from every check.
 #
 # bash 3.2 safe: no associative arrays, no mapfile, no `[[ -v ]]`, no ${v,,}.
-# Overridable for testing: LOOM_BRAIN_ROOT (defaults to <repo>/.brain).
+# Overridable for testing: LOOM_BRAIN_ROOT (defaults to <repo>/.cortex).
 #
 #   Run it:  bash .logic-loom/scripts/bash/check-brain-record.sh
 #   Flags:   -q / --quiet   errors only (no per-check OK lines)
@@ -77,7 +77,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${LOOM_REPO_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
-BRAIN="${LOOM_BRAIN_ROOT:-$REPO_ROOT/.brain}"
+BRAIN="${LOOM_BRAIN_ROOT:-$REPO_ROOT/.cortex}"
 
 QUIET=0
 case "${1:-}" in
@@ -93,7 +93,7 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 # ── Vacuous exit ─────────────────────────────────────────────────────────────
 if [ ! -d "$BRAIN" ]; then
-  say "check-brain-record.sh: no .brain/ in this tree — nothing to check (vacuously OK)."
+  say "check-brain-record.sh: no .cortex/ in this tree — nothing to check (vacuously OK)."
   exit 0
 fi
 
@@ -163,7 +163,7 @@ fm_list_nonempty() { # file key -> 0/1
 
 # Resolve a `distilled-into:` value to a path on disk. Accepts a repo-relative
 # path or a `[[slug]]` wikilink; a wikilink is resolved by finding
-# `.brain/wiki/**/<slug>.md`. Echoes the resolved path, or nothing.
+# `.cortex/wiki/**/<slug>.md`. Echoes the resolved path, or nothing.
 resolve_wiki_ref() { # ref -> path or empty
   local ref="$1" slug hit
   case "$ref" in
@@ -177,7 +177,7 @@ resolve_wiki_ref() { # ref -> path or empty
       [ -n "$hit" ] && printf '%s' "$hit"
       return 0 ;;
     /*) [ -f "$ref" ] && printf '%s' "$ref"; return 0 ;;
-    .brain/*)
+    .cortex/*)
       [ -f "$REPO_ROOT/$ref" ] && printf '%s' "$REPO_ROOT/$ref"; return 0 ;;
     *)
       # bare path relative to the brain root, e.g. `wiki/concepts/foo.md`
@@ -233,7 +233,7 @@ if [ -n "$CAPTURES" ]; then
     fi
     target="$(resolve_wiki_ref "$into")"
     if [ -z "$target" ]; then
-      fail "[2] $rel: \`distilled-into: $into\` does not resolve to an existing .brain/wiki/ page"
+      fail "[2] $rel: \`distilled-into: $into\` does not resolve to an existing .cortex/wiki/ page"
     fi
   done <<EOF
 $CAPTURES
@@ -279,7 +279,7 @@ if [ -f "$LOG" ]; then
     done
     resolved="$(resolve_wiki_ref "$target")"
     if [ -z "$resolved" ]; then
-      fail "[4] DISTILL-LOG.md: entry claims '-> $target' but no such .brain/wiki/ page exists"
+      fail "[4] DISTILL-LOG.md: entry claims '-> $target' but no such .cortex/wiki/ page exists"
     fi
   done <<EOF
 $(grep -E '^[[:space:]]*-[[:space:]]*(promoted|extended):[[:space:]].*->[[:space:]]' "$LOG" 2>/dev/null || true)
@@ -289,20 +289,20 @@ say "[4] promoted-form log entries resolving: $PROMOTED_COUNT checked"
 
 # ── Check 5: a non-empty wiki implies a log ──────────────────────────────────
 if [ "$PAGE_COUNT" -gt 0 ] && [ ! -f "$LOG" ]; then
-  fail "[5] .brain/wiki/ has $PAGE_COUNT page(s) but .brain/DISTILL-LOG.md does not exist — pages appeared with no record of a run"
+  fail "[5] .cortex/wiki/ has $PAGE_COUNT page(s) but .cortex/DISTILL-LOG.md does not exist — pages appeared with no record of a run"
 fi
 say "[5] non-empty wiki implies a run log: OK"
 
 # ── Verdict ──────────────────────────────────────────────────────────────────
 if [ "$ERRORS" -eq 0 ]; then
   if [ "$CAPTURE_COUNT" -eq 0 ] && [ "$PAGE_COUNT" -eq 0 ]; then
-    say "check-brain-record.sh: .brain/ holds no captures and no pages — vacuously OK."
+    say "check-brain-record.sh: .cortex/ holds no captures and no pages — vacuously OK."
   else
     say "check-brain-record.sh: record holds ($CAPTURE_COUNT capture(s), $PAGE_COUNT page(s))."
   fi
   exit 0
 fi
 
-printf '\ncheck-brain-record.sh: %s problem(s) in the .brain/ record.\n' "$ERRORS" >&2
-printf 'Contract: .brain/README.md · plugins/loom-orchestrator/skills/distillation-pass/SKILL.md\n' >&2
+printf '\ncheck-brain-record.sh: %s problem(s) in the .cortex/ record.\n' "$ERRORS" >&2
+printf 'Contract: .cortex/README.md · plugins/loom-orchestrator/skills/distillation-pass/SKILL.md\n' >&2
 exit 1

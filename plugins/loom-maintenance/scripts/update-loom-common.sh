@@ -180,7 +180,7 @@ ul__np() {
 UL_PROTECTED_TOKENS='.claude/hooks .claude/settings.json .claude/settings.local.json .logic-loom/config/governance.conf .logic-loom/config/gate-policy.conf .logic-loom/memory/constitution.md .logic-loom/lib/governance-verdicts.sh .logic-loom/lib/policy.sh plugins/loom-governance/hooks plugins/loom-governance/.claude-plugin/plugin.json'
 UL_POSTURE_FILES='.logic-loom/config/gate-policy.conf .logic-loom/config/governance.conf .logic-loom/config/project.conf .logic-loom/config/environments.conf'
 UL_SECURITY_SURFACE='.claude/settings.json .claude/policies/tool-restrictions.json .logic-loom/config/gate-policy.conf .logic-loom/config/governance.conf'
-UL_FORBIDDEN_TREES='web apps .brain features specs'
+UL_FORBIDDEN_TREES='web apps .cortex features specs'
 
 ul_path_protected() { # PATH -> 0 when PATH is a token or sits under a token directory
   ul__np "$1"
@@ -219,14 +219,14 @@ ul_path_security_surface() { # PATH
 # The forbidden-touch set: product code, the project's own plans and knowledge,
 # and the engine's own records. Under features/ and specs/ exactly README.md
 # and .gitkeep ship (payload-manifest.txt include: rows), so those four and
-# .brain/README.md stay touchable; every other path under those trees is the
+# .cortex/README.md stay touchable; every other path under those trees is the
 # customer's own -- the subdirectories AND any other direct child.
 ul_path_forbidden() { # PATH
   ul__np "$1"
   case $UL_P in
     web|web/*|apps|apps/*|node_modules|node_modules/*) return 0;;
-    .brain/README.md) return 1;;
-    .brain|.brain/*) return 0;;
+    .cortex/README.md) return 1;;
+    .cortex|.cortex/*) return 0;;
     features/README.md|features/.gitkeep|specs/README.md|specs/.gitkeep) return 1;;
     features|features/*|specs|specs/*) return 0;;
     "$UL_LEDGER") return 0;;

@@ -1,11 +1,11 @@
-# `.brain/` — this project's knowledge layer
+# `.cortex/` — this project's knowledge layer
 
-`.brain/` is this project's own vault: same structure, same raw/distilled
+`.cortex/` is this project's own vault: same structure, same raw/distilled
 discipline, same one-fact-one-file rule, scoped to one project and
 self-contained — no link to and no dependency on any external or personal
 vault.
 
-`.brain/` is the default home for a document that is **knowledge about this
+`.cortex/` is the default home for a document that is **knowledge about this
 project** rather than an operational file something reads. Nothing parses a page
 here. No hook resolves a path here. It exists so a claim has one home and a
 checkable origin.
@@ -19,7 +19,7 @@ the first time you have something to put in it** — the same treatment `web/` a
 
 ## The boundary test
 
-A file belongs **outside** `.brain/` when something *resolves* its exact path:
+A file belongs **outside** `.cortex/` when something *resolves* its exact path:
 
 - a hook parses it (`features/<name>/plan.md` — `freeze-write-scope.sh` reads its
   `owns:`/`freeze:` blocks),
@@ -35,7 +35,7 @@ forensic report, a design record, a distilled concept — belongs here.
 ## The layers
 
 ```
-.brain/
+.cortex/
 ├── README.md          # this file
 ├── raw/               # captures. Immutable after capture; never edited in place
 │   ├── research/      #   /research output
@@ -71,11 +71,11 @@ status: unprocessed        # unprocessed | processed
 Once `status: processed`, the capture carries **exactly one** of:
 
 ```yaml
-distilled-into: .brain/wiki/concepts/<page>.md    # or [[page-slug]]
+distilled-into: .cortex/wiki/concepts/<page>.md    # or [[page-slug]]
 discarded: "why this was not promoted"
 ```
 
-**Captures are never deleted.** `.brain/raw` is stripped at template release, so
+**Captures are never deleted.** `.cortex/raw` is stripped at template release, so
 deleting a capture after distilling it would leave the only surviving copy of a
 research output as a paragraph in a wiki page. The cost of not deleting is
 stated plainly: `raw/` grows without bound, and `status` becomes the only thing
@@ -90,7 +90,7 @@ type: concept            # or: decision
 title: "..."
 date-updated: YYYY-MM-DD
 sources:
-  - .brain/raw/research/<file>.md
+  - .cortex/raw/research/<file>.md
 ---
 ```
 
@@ -115,16 +115,16 @@ A restamp is the act of having read the diff.
 
 ### `memory/` — the default backend
 
-`.brain/memory/` is where durable cross-session memory (`/retro` action-items)
+`.cortex/memory/` is where durable cross-session memory (`/retro` action-items)
 lives by default. The memory backend has two options:
 
-- `repo` -> `<repo>/.brain/memory/` — in-tree, versioned, stripped at template
+- `repo` -> `<repo>/.cortex/memory/` — in-tree, versioned, stripped at template
   release. **This is the shipped default.**
 - `project` -> `$HOME/.claude/projects/<slug>/memory/` — per-machine, outside
   the repo, invisible to anything that is not Claude Code.
 
 A third option, pointing at an external absolute path, was deleted outright:
-it inverted the relationship this file describes throughout — `.brain/` is
+it inverted the relationship this file describes throughout — `.cortex/` is
 self-contained, and an external store reads it; the project never reaches out
 to someone else's directory.
 
@@ -143,7 +143,7 @@ file count and both paths. It never blocks, and it never moves anyone's files.
 It goes quiet when you move them or set `memory_backend = project`. Detection,
 not resolution.
 
-So `.brain/memory/` exists by default for a new project, not only under one
+So `.cortex/memory/` exists by default for a new project, not only under one
 setting. It is absent only when the project chose `project` — and it is stripped
 at template release either way.
 
@@ -176,7 +176,7 @@ contrast, and log age — not queue depth — is what tells you the pass is aliv
 ## YYYY-MM-DD
 
 - run: /distill
-- scanned: N captures under .brain/raw/ (M unprocessed)
+- scanned: N captures under .cortex/raw/ (M unprocessed)
 - promoted: <raw path> -> <wiki path>
 - extended: <raw path> -> <wiki path>
 - discarded: <raw path> — <reason>
@@ -210,14 +210,14 @@ captures and no run log. The advisory reaches the model through the existing
 are on `.logic-loom/config/governance.conf`'s `protected_paths` list. A
 subagent is DENIED writes to either; a main-agent edit prompts for approval.
 
-The gate is vacuous — and green — on a `.brain/` holding only this README. It is
+The gate is vacuous — and green — on a `.cortex/` holding only this README. It is
 live from day one rather than switched on later by a step nobody remembers.
 
 Only record integrity gates, because a fail-closed gate must assert something
 the change in front of it caused. "You have not distilled in 40 days" is not
 that.
 
-**No script may ever parse a `.brain/wiki/` page's body.** The gate reads
+**No script may ever parse a `.cortex/wiki/` page's body.** The gate reads
 frontmatter and file existence only. The moment a gate depends on prose
 structure, the contract stops being portable.
 
@@ -225,7 +225,7 @@ structure, the contract stops being portable.
 
 ## Getting started
 
-1. Create a layer when you have a file for it: `mkdir -p .brain/raw/research`.
+1. Create a layer when you have a file for it: `mkdir -p .cortex/raw/research`.
 2. Drop the capture in with the frontmatter above and `status: unprocessed`.
 3. Run `/distill` when you have a few. It never runs git — it leaves its writes
    in the working tree and you commit them through the normal approval path.

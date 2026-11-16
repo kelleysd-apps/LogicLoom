@@ -295,9 +295,9 @@ shipped as of v6.1.0):
 ## 14. References
 
 - Anthropic, "How we built our multi-agent harness." See
-  `.brain/memory/reference_anthropic_harness_design.md` for indexed notes.
+  `.cortex/memory/reference_anthropic_harness_design.md` for indexed notes.
 - Garry Tan / gstack — gstack cross-comparison. See
-  `.brain/memory/reference_gstack_research.md`.
+  `.cortex/memory/reference_gstack_research.md`.
 - arxiv 2511.00330 — Sherlock (deterministic replay).
 - arxiv 2512.01786 — Jury on Demand (query-type-driven judge selection).
 - arxiv 2605.20563 — STORM (multi-writer write arbitration).
@@ -341,7 +341,7 @@ VISION.md                              # Foundational product north-star (living
                                        # a cloner does not have. Declaration only; no deploy engine
     memory-backend.conf                # LIVE — one key, memory_backend = repo | project.
                                        # PROTECTED (declared via protected_paths in governance.conf)
-    brain.conf                         # Advisory thresholds for the .brain/ liveness/load signal.
+    brain.conf                         # Advisory thresholds for the .cortex/ liveness/load signal.
                                        # PROTECTED, same as memory-backend.conf above
     architecture.conf, framework-upstream.conf
   lib/                                 # Shared shell libs (policy.sh, logging.sh)
@@ -356,13 +356,13 @@ plugins/                               # Harness plugins — registry: CLAUDE.md
 features/                              # Swarm pack: per-feature workspaces (vision/PRD/plan/sprints/retro)
 specs/                                 # SDD pack: waterfall specs
 
-.brain/                                # Project knowledge layer: raw/ (immutable captures), wiki/
+.cortex/                                # Project knowledge layer: raw/ (immutable captures), wiki/
                                        # (concepts/ + decisions/, cited sources), index/ (human
                                        # pointers), memory/ (durable memory; the default backend),
                                        # DISTILL-LOG.md. Ships holding only README.md; created on
                                        # first use, same treatment as artifacts/ and web/. Stripped
                                        # at template release except the README, which is stubbed.
-                                       # Contract: `.brain/README.md` — the promotion path and the
+                                       # Contract: `.cortex/README.md` — the promotion path and the
                                        # three-signal table live there (§ What checks what)
 
 artifacts/                             # Standalone deliverables: who/what/why/where —

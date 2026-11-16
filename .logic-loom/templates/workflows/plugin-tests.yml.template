@@ -34,10 +34,10 @@
 # WHAT THIS DELIBERATELY DOES NOT INCLUDE
 #   LogicLoom's own copy also runs two REPO-SPECIFIC fail-closed gates —
 #   check-generated-freshness.sh (a generated artifact matches its sources)
-#   and check-brain-record.sh (the `.brain/` knowledge-layer record holds
+#   and check-brain-record.sh (the `.cortex/` knowledge-layer record holds
 #   together). Both are LogicLoom mechanisms your project may not have adopted
-#   (`.brain/` ships README-only until you opt in — see
-#   `/initialize-project`'s `.brain/` scaffold step). If you use them, add
+#   (`.cortex/` ships README-only until you opt in — see
+#   `/initialize-project`'s `.cortex/` scaffold step). If you use them, add
 #   your own steps calling those scripts; this template does not assume you
 #   do.
 # =============================================================================

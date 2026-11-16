@@ -133,25 +133,25 @@ write.
 
 ---
 
-## 3. `.brain/` never installed
+## 3. `.cortex/` never installed
 
 **Status: fixed upstream (`LOOM-0048`).**
 
-`.brain/` is the project knowledge layer — `raw/` captures, distilled `wiki/`
+`.cortex/` is the project knowledge layer — `raw/` captures, distilled `wiki/`
 pages, `index/`, and durable `memory/`. You got none of it, not even the README
 that explains the contract. Worse, `/initialize-project` instructs the agent that
-"`.brain/` keeps just its README.md" — a file the npm path never installed, so
+"`.cortex/` keeps just its README.md" — a file the npm path never installed, so
 the command was reasoning about something absent.
 
-Cause: the payload excluded `.brain` wholesale as "our record", but the release
+Cause: the payload excluded `.cortex` wholesale as "our record", but the release
 strip had already reduced it to a stubbed README. The exclusion threw away safe
 structure rather than protecting content.
 
-Fixed: `.brain/README.md` now ships — one file, byte-identical to the template,
+Fixed: `.cortex/README.md` now ships — one file, byte-identical to the template,
 with none of our content. Reaches you on upgrade.
 
 **Nothing to do.** If you want the knowledge layer before then, create
-`.brain/{raw,wiki,index,memory}/` and read the README once it arrives.
+`.cortex/{raw,wiki,index,memory}/` and read the README once it arrives.
 
 ---
 
@@ -249,7 +249,7 @@ upgrade, do not build anything on those numbers.
 |---|---|---|---|
 | 1 | Plugin agents did not load | **Fixed** (LOOM-0052) | Delete 5 stale `plugins/*/agents/` files after upgrade |
 | 2 | Domain briefs assumed React/Next | **Fixed** (LOOM-0053) | Write overlays in `.logic-loom/domain-briefs/` — tell us what you write |
-| 3 | `.brain/` missing | **Fixed** (LOOM-0048) | None |
+| 3 | `.cortex/` missing | **Fixed** (LOOM-0048) | None |
 | 4 | No dashboard | **Fixed** (LOOM-0049) | Build one now, or wait for upgrade; set `repo` in `project.conf` |
 | 5 | No CI templates | **In progress** (LOOM-0050) | None; the three CI gates plus a written guide are coming |
 | 6 | Wrong bash-4 claim, dead doc links | **Fixed** (LOOM-0054/0056) | Ignore the bash-4 line until you upgrade |

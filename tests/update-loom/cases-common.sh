@@ -36,15 +36,15 @@ ul_t_check "UL_UPSTREAM_REF" ul_t_eq "$UL_UPSTREAM_REF" "refs/loom-upstream/main
 ul_t_check "UL_UPSTREAM_CONF" ul_t_eq "$UL_UPSTREAM_CONF" ".logic-loom/config/framework-upstream.conf"
 ul_t_check "UL_CHANNEL_MAP" ul_t_eq "$UL_CHANNEL_MAP" ".logic-loom/config/update-channels.conf"
 ul_t_check "UL_DEFAULT_UPSTREAM_URL" ul_t_eq "$UL_DEFAULT_UPSTREAM_URL" "https://github.com/kelleysd-apps/LogicLoom.git"
-ul_t_check "UL_FORBIDDEN_TREES" ul_t_eq "$UL_FORBIDDEN_TREES" "web apps .brain features specs"
+ul_t_check "UL_FORBIDDEN_TREES" ul_t_eq "$UL_FORBIDDEN_TREES" "web apps .cortex features specs"
 
 # ---------------------------------------------------------- forbidden-touch
-for p in web/x web/a/b.js apps/a/b node_modules/x node_modules/pkg/index.js .brain/wiki/x.md .brain/raw/clippings/y.md \
+for p in web/x web/a/b.js apps/a/b node_modules/x node_modules/pkg/index.js .cortex/wiki/x.md .cortex/raw/clippings/y.md \
          features/foo/plan.md features/foo/sprints/01/x.md specs/001/spec.md \
          .logic-loom/memory/update-ledger.tsv .logic-loom/memory/updates/x.applied; do
   ul_t_check "forbidden: $p" ul_path_forbidden "$p"
 done
-for p in features/README.md features/.gitkeep specs/README.md specs/.gitkeep .brain/README.md \
+for p in features/README.md features/.gitkeep specs/README.md specs/.gitkeep .cortex/README.md \
          .logic-loom/config/x .logic-loom/memory/amendments.md .logic-loom/memory/constitution.md \
          .docs/guides/x.md CLAUDE.md webhooks/x.md appsettings.json; do
   ul_t_check "not forbidden: $p" ul_t_not ul_path_forbidden "$p"

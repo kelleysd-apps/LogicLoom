@@ -74,7 +74,7 @@ This review analyzes the proposed `/update-loom` design against the seven core r
 ### 2.5 Incomplete "Forbidden-Touch" Protection in Adopted Monorepos
 * **Section Reference:** §1.3, §1.4
 * **Finding:** §1.3 defines the forbidden-touch set strictly as:
-  > *"`web/`, `apps/`, `features/`, `specs/`, `.brain/` except `.brain/README.md`, `node_modules/`, and in an adopted repo everything the channel map marks adopter-owned."*
+  > *"`web/`, `apps/`, `features/`, `specs/`, `.cortex/` except `.cortex/README.md`, `node_modules/`, and in an adopted repo everything the channel map marks adopter-owned."*
 * **Failure Mode:** In an adopted repository, the user's application code does not necessarily live in `web/` or `apps/`. A user may have `services/`, `backend/`, `src/`, `internal/`, or top-level project files. The channel map (§1.4) is generated purely from `payload-manifest.txt` at maintainer promote time; it has no visibility into arbitrary paths in a user's repository.
 * **Impact:** If an upstream release introduces a directory that collides with a customer's top-level directory (e.g., `lib/`, `pkg/`, `scripts/deploy/`), the tree-hash equality gate does not protect it. Git will attempt a three-way merge or clean addition directly inside the user's proprietary application directories.
 
@@ -121,7 +121,7 @@ This review analyzes the proposed `/update-loom` design against the seven core r
 * **Section Reference:** §4.3
 * **Finding:** The check contract for the `CLAUDE.md` trim note is defined as:
   > *"Check tests the outcome that can be tested without judging the customer's prose: the three destination docs exist and carry their headings (`## Directory structure` in `loom-architecture.md`)..."*
-* **Failure Mode:** The three destination documents (`.docs/architecture/loom-architecture.md`, `.docs/policies/project-amendments-policy.md`, `.brain/README.md`) are created upstream and are copied directly into the repo during the update.
+* **Failure Mode:** The three destination documents (`.docs/architecture/loom-architecture.md`, `.docs/policies/project-amendments-policy.md`, `.cortex/README.md`) are created upstream and are copied directly into the repo during the update.
 * **Impact:** The check passes 100% of the time simply because upstream files exist. It performs **zero validation of `CLAUDE.md`**. If the adapter corrupts, empties, or deletes the customer's customized `CLAUDE.md`, the check exits 0.
 
 ### 4.2 Case 6(b) (Escalation Ladder): Destructive Edits Pass Negative Checks

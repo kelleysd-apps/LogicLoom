@@ -193,7 +193,7 @@ EOF
 # change to a governance surface is none, so the advisory rides the injection
 # the hook already makes rather than editing the hook.
 #
-# The script itself is silent by construction on a tree with no `.brain/`, no
+# The script itself is silent by construction on a tree with no `.cortex/`, no
 # unprocessed captures, or no run log — an unadopted routine makes no noise. It
 # always exits 0 and can never block. `--once` dedupes per session per state.
 _brain_advisory() {

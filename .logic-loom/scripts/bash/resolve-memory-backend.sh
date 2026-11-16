@@ -16,14 +16,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # TWO BACKENDS. THERE IS NO THIRD, AND THE DELETED ONE IS WORTH NAMING.
 # ─────────────────────────────────────────────────────────────────────────────
-#   repo      <repo>/.brain/memory/ — IN-TREE and versioned. THE DEFAULT.
+#   repo      <repo>/.cortex/memory/ — IN-TREE and versioned. THE DEFAULT.
 #   project   $HOME/.claude/projects/<slug>/memory/ — per-machine, outside the
 #             repo, invisible to anything that is not Claude Code.
 #
 # A third backend briefly existed: an absolute path, configured per machine,
 # pointing at whatever external knowledge store the operator happened to keep.
 # It is DELETED, and not commented out as a future option, because it inverted
-# the relationship. The project's brain is SELF-CONTAINED — .brain/ is this
+# the relationship. The project's brain is SELF-CONTAINED — .cortex/ is this
 # project's own vault, and an external store reads IT. The project never reaches
 # out to somebody else's directory. A config key naming a path that exists on
 # exactly one machine is one person's setup shipped as a product feature.
@@ -48,7 +48,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # `repo` is the default because memory is project knowledge: it should travel
 # with the code, survive a machine change, be reviewable in a diff, and be
-# readable by any tool with filesystem access. `.brain/memory/` is stripped at
+# readable by any tool with filesystem access. `.cortex/memory/` is stripped at
 # template release, so a cloner never inherits anyone's lessons.
 #
 # WHAT THIS RESOLVER DELIBERATELY DOES NOT DO, because it was designed, built,
@@ -160,7 +160,7 @@ _project_path() {
   slug="$(printf '%s' "$REPO_ROOT" | sed 's|/|-|g')"
   printf '%s' "$HOME/.claude/projects/$slug/memory"
 }
-_repo_path() { printf '%s' "$REPO_ROOT/.brain/memory"; }
+_repo_path() { printf '%s' "$REPO_ROOT/.cortex/memory"; }
 
 # ── Resolve the backend name ─────────────────────────────────────────────────
 REQUESTED="${LOOM_MEMORY_BACKEND:-}"

@@ -211,17 +211,17 @@ ul_t_check "forbidden: no adapt row" ul_t_eq "$(awk -F'\t' '$1 == "web/app.js"' 
 
 nw
 upe features/mine.md 'upstream put a file here'
-upe .brain/note.md 'upstream put a brain file here'
+upe .cortex/note.md 'upstream put a brain file here'
 upe .logic-loom/memory/update-ledger.tsv 'x'
 upe README.md 'a harmless new upstream readme'
 plan
 ul_t_check "forbidden: features/<file> is excluded" row_is features/mine.md excluded skip forbidden
-ul_t_check "forbidden: .brain/<file> is excluded" row_is .brain/note.md excluded skip forbidden
+ul_t_check "forbidden: .cortex/<file> is excluded" row_is .cortex/note.md excluded skip forbidden
 ul_t_check "forbidden: the ledger is excluded" row_is .logic-loom/memory/update-ledger.tsv excluded skip forbidden
 ul_t_check "forbidden: a non-forbidden new file is still add/apply" row_is README.md add apply
-upe .brain/README.md 'a shipped brain readme'
+upe .cortex/README.md 'a shipped brain readme'
 run --plan
-ul_t_check "forbidden: .brain/README.md stays touchable" row_is .brain/README.md add apply
+ul_t_check "forbidden: .cortex/README.md stays touchable" row_is .cortex/README.md add apply
 upe features/README.md '# Features, updated'
 run --plan
 ul_t_check "forbidden: features/README.md stays touchable" row_is features/README.md take apply
