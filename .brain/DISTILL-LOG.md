@@ -11,6 +11,48 @@ empty repo both read zero captures.
 Grammar and the four promotion outcomes: `.brain/README.md` and
 `plugins/loom-orchestrator/skills/distillation-pass/SKILL.md`.
 
+## 2026-12-07
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-11-30
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-11-23
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-11-16
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-11-09
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-11-02
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
+## 2026-10-26
+
+- run: /distill
+- scanned: 2 captures under .brain/raw/ (0 unprocessed)
+- result: zero-op
+
 ## 2026-10-19
 
 - run: /distill
